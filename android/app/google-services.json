@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "531511732488",
+    "project_id": "rdv-nature-et-beaute",
+    "storage_bucket": "rdv-nature-et-beaute.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:531511732488:android:c3aa385837df485ddda4bd",
+        "android_client_info": {
+          "package_name": "com.rdvnaturebeaute.rdv_nature_beaute"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC08gZFUNpBBHurQ-QvzpsIGQyJT5QtXls"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

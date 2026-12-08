@@ -1,0 +1,68 @@
+rules_version = '2';
+// Règles de sécurité RDV Nature et Beauté — à coller dans Firebase > Firestore > Règles
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function isOwner(salonId) {
+      return signedIn() && get(/databases/$(database)/documents/salons/$(salonId)).data.ownerId == request.auth.uid;
+    }
+
+    // Profils : chacun gère le sien ; personne ne peut se donner le rôle admin
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role in ['client', 'manager'];
+      allow update: if signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role
+                    && request.resource.data.salonId == resource.data.salonId;
+    }
+
+    // Salons : visibles par tous ; le gérant modifie son salon mais pas son abonnement
+    match /salons/{salonId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
+                    && request.resource.data.subscriptionUntil < request.time + duration.value(15, 'd');
+      allow update: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid
+                    && request.resource.data.subscriptionUntil == resource.data.subscriptionUntil
+                    && request.resource.data.ownerId == resource.data.ownerId);
+      allow delete: if isAdmin();
+
+      // Catalogue public
+      match /models/{id}   { allow read: if true; allow write: if isOwner(salonId); }
+      match /products/{id} {
+        allow read: if true;
+        allow write: if isOwner(salonId);
+      }
+      // Données privées du salon
+      match /sales/{id}    { allow read, write: if isOwner(salonId) || isAdmin(); }
+      match /expenses/{id} { allow read, write: if isOwner(salonId) || isAdmin(); }
+
+      // Créneaux occupés (sans données personnelles) : servent à griser les heures prises
+      match /busy/{id} {
+        allow read: if true;
+        allow create: if signedIn();
+        allow delete: if signedIn() && (resource.data.clientId == request.auth.uid || isOwner(salonId));
+      }
+    }
+
+    // Rendez-vous : la cliente et le salon concerné
+    match /appointments/{id} {
+      allow create: if signedIn() && request.resource.data.clientId == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.salonOwnerId == get(/databases/$(database)/documents/salons/$(request.resource.data.salonId)).data.ownerId;
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid || resource.data.salonOwnerId == request.auth.uid || isAdmin());
+      allow update: if signedIn() && (
+                      resource.data.salonOwnerId == request.auth.uid ||
+                      (resource.data.clientId == request.auth.uid && request.resource.data.status == 'cancelled')
+                    );
+    }
+
+    // Configuration (numéros de paiement, version de l'app)
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
