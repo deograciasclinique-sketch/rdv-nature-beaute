@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/app_state.dart';
+import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
+import '../../widgets/salon_code_card.dart';
 import '../../widgets/ui.dart';
 import '../admin/admin_screen.dart';
 import '../common/updates_screen.dart';
@@ -25,11 +27,25 @@ class ManagerShell extends StatefulWidget {
 
 class _ManagerShellState extends State<ManagerShell> {
   int _tab = 0;
+  bool _codeRequested = false;
+
+  /// Les salons inscrits avant l'arrivée des codes reçoivent le leur automatiquement.
+  void _ensureCode(AppState st, J salon) {
+    if (_codeRequested || '${salon['code'] ?? ''}'.isNotEmpty || st.user == null) return;
+    if (salon['ownerId'] != st.user!.uid) return;
+    _codeRequested = true;
+    ensureSalonCode(salon['id'], st.user!.uid).catchError((_) {
+      _codeRequested = false; // nouvel essai au prochain affichage
+      return '';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final salon = context.watch<AppState>().salon;
+    final st = context.watch<AppState>();
+    final salon = st.salon;
     if (salon == null) return const Loading();
+    _ensureCode(st, salon);
     const titles = ['Tableau de bord', 'Rendez-vous', 'Mes modèles', 'Caisse – nouvelle vente', 'Menu'];
     return Scaffold(
       appBar: AppBar(title: Text(titles[_tab])),
@@ -70,6 +86,7 @@ class ManagerMenu extends StatelessWidget {
       Text('${st.profile?['name'] ?? ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
       Muted('${salon['name']}'),
       const SizedBox(height: 14),
+      SalonCodeCard(salon: salon),
       MenuTile(icon: '🛍️', title: 'Produits & stock', sub: "Mèches, perruques, crèmes… prix d'achat / vente", onTap: () => push(context, const ProductsScreen())),
       MenuTile(icon: '💸', title: 'Dépenses', sub: 'Loyer, électricité, salaires…', onTap: () => push(context, const ExpensesScreen())),
       MenuTile(icon: '🏠', title: 'Mon salon', sub: 'Photo, présentation, horaires, position GPS', onTap: () => push(context, const SalonSettings())),

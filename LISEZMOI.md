@@ -111,9 +111,9 @@ L'APK est ici : `build\app\outputs\flutter-apk\app-release.apk`. Envoyez-le par 
 > `app-arm64-v8a-release.apk` (il convient à la plupart des téléphones récents).
 
 ## 5. Devenir administrateur
-1. Créez votre compte dans l'app (en tant que **Cliente**)
+1. Créez votre compte dans l'app (en tant que **Salon** : une cliente a besoin du code d'un salon pour s'inscrire)
 2. Dans Firebase → Firestore → `users` → votre document → changez `role` en `admin`
-3. Dans l'app, ouvrez **Compte → Administration** et renseignez vos numéros Orange Money, Moov et Wave, ainsi que votre WhatsApp
+3. Dans l'app, ouvrez **Menu → Administration** et renseignez vos numéros Orange Money, Moov et Wave, ainsi que votre WhatsApp
 
 ## 6. Publier une mise à jour
 1. Dans `pubspec.yaml`, augmentez `version:` (par ex. `1.1.0+2`)
@@ -122,6 +122,16 @@ L'APK est ici : `build\app\outputs\flutter-apk\app-release.apk`. Envoyez-le par 
 4. Tous les utilisateurs verront « Nouvelle version disponible » dans leur menu **Mises à jour**
 
 ---
+
+## Code du salon (chaque cliente ne voit que SON salon)
+- Chaque salon reçoit automatiquement un **code à 6 caractères** (ex : `K7M2QX`), sans 0/O ni 1/I pour éviter les erreurs.
+- Le gérant le voit sur son **Bilan** et dans **Menu**, avec les boutons **Copier**, **Partager** et **WhatsApp** (message prêt à envoyer à ses clientes).
+- À l'inscription, la cliente choisit « Cliente » et **saisit le code** : elle arrive directement sur ce salon et ne voit aucun autre salon.
+- Les clientes déjà inscrites sans code voient l'écran « Code de votre salon » à leur prochaine ouverture.
+- La cliente peut changer de salon : **Compte → Mon salon → saisir un autre code**.
+- Les salons déjà inscrits reçoivent leur code tout seuls à la prochaine ouverture de l'app par le gérant.
+- ⚠️ **Après cette mise à jour, recollez le contenu de `firestore.rules` dans Firebase → Firestore → Règles → Publier.**
+  Sans cela, la création des codes est refusée.
 
 ## Notifications sonores dans cette version
 | Quand | Qui reçoit |

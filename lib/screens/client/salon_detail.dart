@@ -10,7 +10,10 @@ import 'book_screen.dart';
 
 class SalonDetail extends StatefulWidget {
   final String salonId;
-  const SalonDetail({super.key, required this.salonId});
+
+  /// true : affiché directement dans l'accueil de la cliente (sans barre de titre).
+  final bool embedded;
+  const SalonDetail({super.key, required this.salonId, this.embedded = false});
   @override
   State<SalonDetail> createState() => _SalonDetailState();
 }
@@ -57,14 +60,13 @@ class _SalonDetailState extends State<SalonDetail> {
     final shown = _cat == 'Tout' ? _models : _models.where((m) => m['category'] == _cat).toList();
 
     void share() => Share.share('💇🏾‍♀️ ${s['name']}\n${s['description'] ?? ''}\n📍 ${_address(s)}\n'
-        '${link != null ? '🗺️ $link\n' : ''}📞 ${s['phone']}\nRéservez sur l\'application $appName !');
+        '${link != null ? '🗺️ $link\n' : ''}📞 ${s['phone']}\nRéservez sur l\'application $appName ($webAppUrl)'
+        '${'${s['code'] ?? ''}'.isNotEmpty ? ' avec le code du salon : ${s['code']}' : ''} !');
 
     void book({String? modelId, bool custom = false}) => Navigator.push(
         context, MaterialPageRoute(builder: (_) => BookScreen(salonId: widget.salonId, modelId: modelId, custom: custom)));
 
-    return Scaffold(
-      appBar: AppBar(title: Text('${s['name']}')),
-      body: ListView(children: [
+    final body = ListView(children: [
         PhotoBox(s['coverPhoto'] as String?, height: 200, width: double.infinity),
         Padding(
           padding: const EdgeInsets.all(16),
@@ -150,7 +152,8 @@ class _SalonDetailState extends State<SalonDetail> {
             ],
           ]),
         ),
-      ]),
-    );
+      ]);
+    if (widget.embedded) return body;
+    return Scaffold(appBar: AppBar(title: Text('${s['name']}')), body: body);
   }
 }

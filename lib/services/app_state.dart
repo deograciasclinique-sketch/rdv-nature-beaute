@@ -13,6 +13,9 @@ class AppState extends ChangeNotifier {
   bool authLoaded = false;
   J? profile;
   J? salon;
+
+  /// true si le salon suivi n'existe plus (ex. salon supprimé).
+  bool salonMissing = false;
   String? _salonId;
 
   StreamSubscription<User?>? _authSub;
@@ -30,6 +33,9 @@ class AppState extends ChangeNotifier {
   }
 
   bool get isAdmin => profile?['role'] == 'admin';
+
+  /// Salon de la cliente (choisi avec le code du salon), ou null.
+  String? get homeSalonId => profile?['homeSalonId'] as String?;
 
   void _onAuth(User? u) {
     user = u;
@@ -53,14 +59,17 @@ class AppState extends ChangeNotifier {
   }
 
   void _watchSalon() {
-    final id = profile?['salonId'] as String?;
+    // Gérant : son salon. Cliente : le salon dont elle a saisi le code.
+    final id = (profile?['salonId'] ?? profile?['homeSalonId']) as String?;
     if (id == _salonId) return;
     _salonId = id;
     _salonSub?.cancel();
     salon = null;
+    salonMissing = false;
     if (id == null) return;
     _salonSub = db.collection('salons').doc(id).snapshots().listen((s) {
       salon = s.exists ? docMap(s) : null;
+      salonMissing = !s.exists;
       notifyListeners();
     });
   }

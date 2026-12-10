@@ -19,14 +19,20 @@ service cloud.firestore {
                     && request.resource.data.salonId == resource.data.salonId;
     }
 
-    // Salons : visibles par tous ; le gérant modifie son salon mais pas son abonnement
+    // Salons : une cliente ouvre un salon précis (grâce à son code) mais ne peut pas
+    // lister tous les salons ; seul l'admin voit la liste complète.
+    // Le gérant modifie son salon mais ni son abonnement ni son code une fois attribué.
     match /salons/{salonId} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin();
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
                     && request.resource.data.subscriptionUntil < request.time + duration.value(15, 'd');
       allow update: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid
                     && request.resource.data.subscriptionUntil == resource.data.subscriptionUntil
-                    && request.resource.data.ownerId == resource.data.ownerId);
+                    && request.resource.data.ownerId == resource.data.ownerId
+                    && (request.resource.data.get('code', null) == resource.data.get('code', null)
+                        || (resource.data.get('code', null) == null
+                            && getAfter(/databases/$(database)/documents/salonCodes/$(request.resource.data.code)).data.salonId == salonId)));
       allow delete: if isAdmin();
 
       // Catalogue public
@@ -45,6 +51,17 @@ service cloud.firestore {
         allow create: if signedIn();
         allow delete: if signedIn() && (resource.data.clientId == request.auth.uid || isOwner(salonId));
       }
+    }
+
+    // Codes des salons : on peut vérifier un code précis (même avant d'avoir un compte),
+    // mais pas lister tous les codes. Un code ne se crée que par le gérant du salon.
+    match /salonCodes/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
+                    && get(/databases/$(database)/documents/salons/$(request.resource.data.salonId)).data.ownerId == request.auth.uid
+                    && code.matches('^[A-Z0-9]{6}$');
+      allow update, delete: if isAdmin();
     }
 
     // Rendez-vous : la cliente et le salon concerné

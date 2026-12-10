@@ -70,7 +70,7 @@ class _AdminScreenState extends State<AdminScreen> {
               final all = (snap.data?.docs ?? []).map(docMap).toList();
               final q = _search.text.trim().toLowerCase();
               final list = all
-                  .where((x) => q.isEmpty || '${x['name']} ${x['city']} ${x['phone']} ${salonCode(x['id'])}'.toLowerCase().contains(q))
+                  .where((x) => q.isEmpty || '${x['name']} ${x['city']} ${x['phone']} ${salonCode(x)}'.toLowerCase().contains(q))
                   .toList()
                 ..sort((a, b) => (subscriptionDate(a) ?? DateTime(2000)).compareTo(subscriptionDate(b) ?? DateTime(2000)));
               final actifs = all.where(isSubscribed).length;
@@ -93,7 +93,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         Expanded(child: Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w800))),
                         Badge2(ok ? 'Actif' : 'Expiré', color: ok ? C.success : C.danger),
                       ]),
-                      Muted('Code ${salonCode(s['id'])} · ${s['city'] ?? ''} · ${s['phone'] ?? ''}'),
+                      Muted('Code ${salonCode(s)} · ${s['city'] ?? ''} · ${s['phone'] ?? ''}'),
                       Text("Jusqu'au ${d != null ? frDate(d) : '—'}"),
                       const SizedBox(height: 8),
                       Wrap(spacing: 6, runSpacing: 6, children: [
