@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../utils.dart';
+import '../../widgets/salon_code_card.dart';
 import '../../widgets/ui.dart';
 import 'expenses_screen.dart';
 import 'subscription_screen.dart';
@@ -133,7 +134,7 @@ class _DashboardState extends State<Dashboard> {
           onTap: openSub,
           child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('⚠️ Abonnement expiré', style: TextStyle(color: C.danger, fontWeight: FontWeight.w800)),
-            Text("Votre salon n'est plus visible par les clientes. Touchez ici pour renouveler."),
+            Text("Vos clientes ne peuvent plus réserver chez vous. Touchez ici pour renouveler."),
           ]),
         )
       else if (daysLeft <= 5)
@@ -156,6 +157,8 @@ class _DashboardState extends State<Dashboard> {
           ]),
         ),
       Text('${salon['name']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      SalonCodeCard(salon: salon),
       const Muted('Bilan de votre salon'),
       const SizedBox(height: 10),
       Row(children: [

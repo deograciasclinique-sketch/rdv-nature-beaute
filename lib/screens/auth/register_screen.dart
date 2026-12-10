@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/ui.dart';
@@ -20,6 +21,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _pass = TextEditingController();
   final _salonName = TextEditingController();
   final _city = TextEditingController();
+  final _code = TextEditingController();
   bool _loading = false;
 
   Future<void> _register() async {
@@ -27,9 +29,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (_name.text.trim().isEmpty || d.length < 8) { toast(context, 'Entrez votre nom et un numéro valide.'); return; }
     if (_pass.text.length < 6) { toast(context, 'Le mot de passe doit avoir au moins 6 caractères.'); return; }
     if (_role == 'manager' && _salonName.text.trim().isEmpty) { toast(context, 'Entrez le nom de votre salon.'); return; }
+    if (_role == 'client' && normalizeCode(_code.text).length != codeLength) {
+      toast(context, 'Entrez le code à $codeLength caractères donné par votre salon.');
+      return;
+    }
     setState(() => _loading = true);
     final nav = Navigator.of(context);
     try {
+      String? homeSalonId;
+      if (_role == 'client') {
+        homeSalonId = await salonIdFromCode(_code.text);
+        if (homeSalonId == null) {
+          if (mounted) {
+            toast(context, 'Code inconnu. Vérifiez-le auprès de votre salon.');
+            setState(() => _loading = false);
+          }
+          return;
+        }
+      }
       final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: phoneToEmail(d), password: _pass.text);
       final uid = cred.user!.uid;
       String? salonId;
@@ -61,8 +78,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'phone': d,
         'role': _role,
         'salonId': salonId,
+        'homeSalonId': homeSalonId,
         'createdAt': FieldValue.serverTimestamp(),
       });
+      if (salonId != null) {
+        // Code du salon à donner aux clientes (sinon il est créé à la prochaine ouverture).
+        try {
+          await ensureSalonCode(salonId, uid);
+        } catch (_) {}
+      }
       nav.popUntil((r) => r.isFirst);
     } on FirebaseAuthException catch (e) {
       if (mounted) {
@@ -117,6 +141,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (_role == 'manager') ...[
           Field(label: 'Nom du salon', hint: 'ex : Salon Belle Afrique', controller: _salonName),
           Field(label: 'Ville / quartier', hint: "ex : Ouagadougou, Patte d'Oie", controller: _city),
+        ],
+        if (_role == 'client') ...[
+          Field(label: 'Code du salon', hint: 'ex : K7M2QX (demandez-le à votre salon)', controller: _code),
         ],
         Btn('Créer mon compte', onPressed: _register, loading: _loading),
       ]),

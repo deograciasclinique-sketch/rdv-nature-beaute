@@ -15,7 +15,7 @@ class SubscriptionScreen extends StatelessWidget {
     final salon = context.watch<AppState>().salon!;
     final ok = isSubscribed(salon);
     final until = subscriptionDate(salon);
-    final code = salonCode(salon['id']);
+    final code = salonCode(salon);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Abonnement')),

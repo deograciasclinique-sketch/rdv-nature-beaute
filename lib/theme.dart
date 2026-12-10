@@ -18,6 +18,7 @@ class C {
 const String appName = 'RDV NATURE ET BEAUTÉ';
 const int subscriptionPrice = 2500; // F CFA par mois
 const int trialDays = 14;
+const String webAppUrl = 'https://rdv-nature-et-beaute.netlify.app';
 const String phoneDomain = '@rdvnaturebeaute.app';
 
 ThemeData buildTheme() {

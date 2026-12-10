@@ -134,7 +134,13 @@ bool isSubscribed(J? salon) {
   return d != null && d.isAfter(DateTime.now());
 }
 
-String salonCode(String id) => id.substring(0, math.min(6, id.length)).toUpperCase();
+/// Code d'accès du salon (donné aux clientes). Ancien repli : début de l'identifiant.
+String salonCode(J salon) {
+  final c = salon['code'];
+  if (c is String && c.isNotEmpty) return c;
+  final id = '${salon['id'] ?? ''}';
+  return id.substring(0, math.min(6, id.length)).toUpperCase();
+}
 
 // ---------- Photos (compressées puis stockées en texte dans Firestore) ----------
 Future<String?> pickPhoto(ImageSource source) async {
