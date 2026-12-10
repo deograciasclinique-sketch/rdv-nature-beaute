@@ -1,0 +1,109 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Un modèle du catalogue général (photos rangées dans l'APK, dossier assets/catalogue).
+class CatalogueItem {
+  final String id;
+  final String name;
+  final String category; // Coiffures, Ongles, Maquillage, Soins, Autres
+  final String photo; // chemin de l'image dans l'APK, ex : assets/catalogue/coiffures/box_braids.webp
+  final String description;
+  final String duration;
+  final List<String> faces; // formes de visage conseillées ; vide = convient à toutes
+
+  const CatalogueItem({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.photo,
+    this.description = '',
+    this.duration = '',
+    this.faces = const [],
+  });
+
+  /// Valeur stockée dans un rendez-vous (lisible par PhotoBox).
+  String get photoRef => 'asset:$photo';
+
+  bool suits(String? face) => face == null || faces.isEmpty || faces.contains(face);
+
+  factory CatalogueItem.fromJson(Map<String, dynamic> j) => CatalogueItem(
+        id: '${j['id']}',
+        name: '${j['name']}',
+        category: '${j['category'] ?? 'Autres'}',
+        photo: '${j['photo'] ?? ''}',
+        description: '${j['description'] ?? ''}',
+        duration: '${j['duration'] ?? ''}',
+        faces: ((j['faces'] as List?) ?? const []).map((e) => '$e').toList(),
+      );
+}
+
+const catalogueCategories = ['Coiffures', 'Ongles', 'Maquillage', 'Soins', 'Autres'];
+
+const categoryEmoji = {
+  'Coiffures': '💇🏾‍♀️',
+  'Ongles': '💅🏾',
+  'Maquillage': '💄',
+  'Soins': '🧴',
+  'Autres': '✨',
+};
+
+List<CatalogueItem>? _cache;
+
+/// Lit la liste des modèles dans assets/catalogue/catalogue.json.
+Future<List<CatalogueItem>> loadCatalogue() async {
+  if (_cache != null) return _cache!;
+  try {
+    final raw = await rootBundle.loadString('assets/catalogue/catalogue.json');
+    final list = (jsonDecode(raw) as List).map((e) => CatalogueItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    _cache = list;
+  } catch (_) {
+    _cache = [];
+  }
+  return _cache!;
+}
+
+Future<CatalogueItem?> catalogueItemById(String id) async {
+  for (final it in await loadCatalogue()) {
+    if (it.id == id) return it;
+  }
+  return null;
+}
+
+// ---------- Préférences gardées sur le téléphone (même sans compte) ----------
+const _kFace = 'faceShape';
+const _kPending = 'pendingCatalogueItem';
+const _kFavs = 'catalogueFavorites';
+
+Future<String?> getFaceShape() async => (await SharedPreferences.getInstance()).getString(_kFace);
+
+Future<void> setFaceShape(String? id) async {
+  final p = await SharedPreferences.getInstance();
+  if (id == null) {
+    await p.remove(_kFace);
+  } else {
+    await p.setString(_kFace, id);
+  }
+}
+
+/// Modèle choisi avant d'avoir un compte : on le propose au salon après la connexion.
+Future<String?> takePendingItem() async {
+  final p = await SharedPreferences.getInstance();
+  final v = p.getString(_kPending);
+  if (v != null) await p.remove(_kPending);
+  return v;
+}
+
+Future<void> setPendingItem(String id) async => (await SharedPreferences.getInstance()).setString(_kPending, id);
+
+Future<Set<String>> getFavorites() async =>
+    ((await SharedPreferences.getInstance()).getStringList(_kFavs) ?? const []).toSet();
+
+Future<Set<String>> toggleFavorite(String id) async {
+  final p = await SharedPreferences.getInstance();
+  final s = (p.getStringList(_kFavs) ?? <String>[]).toSet();
+  if (!s.remove(id)) s.add(id);
+  await p.setStringList(_kFavs, s.toList());
+  return s;
+}

@@ -1,7 +1,7 @@
 name: rdv_nature_beaute
 description: "RDV NATURE ET BEAUTÉ – rendez-vous et gestion pour salons de coiffure et de beauté"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -21,6 +21,8 @@ dependencies:
   flutter_local_notifications: ^17.2.4
   timezone: ^0.9.4
   shared_preferences: ^2.3.3
+  # Analyse du selfie (forme du visage), gratuite et sur le téléphone
+  google_mlkit_face_detection: ^0.13.0
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +34,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
+    # Catalogue général : la liste (catalogue.json) et les photos de chaque catégorie
+    - assets/catalogue/
+    - assets/catalogue/coiffures/
+    - assets/catalogue/ongles/
+    - assets/catalogue/maquillage/
+    - assets/catalogue/soins/
+    - assets/catalogue/autres/
 
 # Icône de l'application : lancez  dart run flutter_launcher_icons
 flutter_launcher_icons:

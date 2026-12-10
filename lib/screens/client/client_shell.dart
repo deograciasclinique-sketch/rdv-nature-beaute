@@ -6,7 +6,9 @@ import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/ui.dart';
+import '../../catalogue/catalogue_data.dart';
 import '../admin/admin_screen.dart';
+import '../catalogue/catalogue_screen.dart';
 import '../common/updates_screen.dart';
 import 'my_appointments.dart';
 import 'salon_detail.dart';
@@ -18,23 +20,37 @@ class ClientShell extends StatefulWidget {
 }
 
 class _ClientShellState extends State<ClientShell> {
-  int _tab = 0;
+  int _tab = 0; // 0 catalogue · 1 mon salon · 2 mes RDV · 3 compte
+
+  @override
+  void initState() {
+    super.initState();
+    // Modèle choisi dans le catalogue avant la connexion : on l'envoie maintenant.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final id = await takePendingItem();
+      if (id == null || !mounted) return;
+      final item = await catalogueItemById(id);
+      if (item != null && mounted) await proposeToSalon(context, item);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final salonName = context.watch<AppState>().salon?['name'];
-    final titles = ['${salonName ?? appName}', 'Mes rendez-vous', 'Mon compte'];
+    final titles = ['Catalogue', '${salonName ?? appName}', 'Mes rendez-vous', 'Mon compte'];
     return Scaffold(
       appBar: AppBar(title: Text(titles[_tab])),
       body: IndexedStack(index: _tab, children: [
+        const CatalogueScreen(),
         const ClientHome(),
         const MyAppointments(),
-        ClientMenu(onOpenRdv: () => setState(() => _tab = 1)),
+        ClientMenu(onOpenRdv: () => setState(() => _tab = 2)),
       ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
+          NavigationDestination(icon: Text('📖', style: TextStyle(fontSize: 22)), label: 'Catalogue'),
           NavigationDestination(icon: Text('💇🏾‍♀️', style: TextStyle(fontSize: 22)), label: 'Mon salon'),
           NavigationDestination(icon: Text('📅', style: TextStyle(fontSize: 22)), label: 'Mes RDV'),
           NavigationDestination(icon: Text('👤', style: TextStyle(fontSize: 22)), label: 'Compte'),

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../catalogue/catalogue_data.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -13,7 +14,10 @@ class BookScreen extends StatefulWidget {
   final String salonId;
   final String? modelId;
   final bool custom;
-  const BookScreen({super.key, required this.salonId, this.modelId, this.custom = false});
+
+  /// Modèle choisi dans le catalogue général (photo rangée dans l'APK).
+  final CatalogueItem? catalogueItem;
+  const BookScreen({super.key, required this.salonId, this.modelId, this.custom = false, this.catalogueItem});
   @override
   State<BookScreen> createState() => _BookScreenState();
 }
@@ -90,6 +94,7 @@ class _BookScreenState extends State<BookScreen> {
     if (_date == null || _time == null) { toast(context, 'Choisissez un jour et une heure.'); return; }
     final st = context.read<AppState>();
     final s = _salon!;
+    final cat = widget.catalogueItem;
     setState(() => _saving = true);
     try {
       final batch = db.batch();
@@ -101,10 +106,10 @@ class _BookScreenState extends State<BookScreen> {
         'clientId': st.user!.uid,
         'clientName': st.profile?['name'] ?? '',
         'clientPhone': st.profile?['phone'] ?? '',
-        'type': widget.custom ? 'custom' : 'catalogue',
-        'modelId': _model?['id'],
-        'modelName': _model?['name'] ?? 'Modèle personnel',
-        'modelPhoto': widget.custom ? _photo : _model?['photo'],
+        'type': widget.custom ? 'custom' : cat != null ? 'catalogue_general' : 'catalogue',
+        'modelId': _model?['id'] ?? cat?.id,
+        'modelName': cat != null ? '📖 ${cat.name} (${cat.category})' : _model?['name'] ?? 'Modèle personnel',
+        'modelPhoto': widget.custom ? _photo : cat?.photoRef ?? _model?['photo'],
         'price': _model?['price'],
         'note': _note.text.trim(),
         'date': _date,
@@ -158,6 +163,19 @@ class _BookScreenState extends State<BookScreen> {
                   textAlign: TextAlign.center, style: const TextStyle(color: C.primary, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               const Muted('Le salon vous indiquera le prix en confirmant le rendez-vous.', size: 12),
+            ]),
+          )
+        else if (widget.catalogueItem != null)
+          CardBox(
+            child: Row(children: [
+              PhotoBox(widget.catalogueItem!.photoRef, width: 70, height: 90, radius: 10),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(widget.catalogueItem!.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  const Muted('Modèle du catalogue. Le salon vous indiquera le prix en confirmant.', size: 12),
+                ]),
+              ),
             ]),
           )
         else if (m != null)

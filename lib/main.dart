@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
-import 'screens/auth/login_screen.dart';
 import 'screens/client/client_shell.dart';
+import 'screens/guest_shell.dart';
 import 'screens/manager/manager_shell.dart';
 import 'services/app_state.dart';
 import 'services/notif_service.dart';
@@ -39,7 +39,7 @@ class Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
     if (!st.authLoaded) return const Loading();
-    if (st.user == null) return const LoginScreen();
+    if (st.user == null) return const GuestShell(); // catalogue visible sans compte
     if (st.profile == null) return const Loading(); // compte en cours de création
     return st.isManager ? const ManagerShell() : const ClientShell();
   }

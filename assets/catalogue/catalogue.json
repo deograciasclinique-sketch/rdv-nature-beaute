@@ -1,0 +1,311 @@
+[
+  {
+    "id": "box_braids_longues",
+    "name": "Box braids longues",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/box_braids_longues.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre"
+    ],
+    "description": "Tresses individuelles longues avec mèches. Allongent le visage et durent 4 à 8 semaines.",
+    "duration": "4 à 6 h"
+  },
+  {
+    "id": "knotless_braids",
+    "name": "Knotless braids",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/knotless_braids.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "carre",
+      "coeur",
+      "losange"
+    ],
+    "description": "Tresses sans nœud à la racine : plus légères, moins de tension sur le cuir chevelu.",
+    "duration": "5 à 7 h"
+  },
+  {
+    "id": "nattes_collees",
+    "name": "Nattes collées",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/nattes_collees.jpg",
+    "faces": [
+      "ovale",
+      "coeur",
+      "losange"
+    ],
+    "description": "Nattes plaquées sur la tête, en lignes droites ou en motifs. Dégagent le visage.",
+    "duration": "1 à 3 h"
+  },
+  {
+    "id": "fulani_braids",
+    "name": "Tresses Fulani",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/fulani_braids.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "long",
+      "carre"
+    ],
+    "description": "Natte au centre et tresses sur les côtés, souvent ornées de perles.",
+    "duration": "3 à 5 h"
+  },
+  {
+    "id": "vanilles",
+    "name": "Vanilles (twists)",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/vanilles.jpg",
+    "faces": [
+      "ovale",
+      "long",
+      "coeur",
+      "losange"
+    ],
+    "description": "Mèches torsadées à deux brins, naturelles ou avec rajouts. Donnent du volume sur les côtés.",
+    "duration": "3 à 5 h"
+  },
+  {
+    "id": "locks",
+    "name": "Locks / faux locks",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/locks.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "carre",
+      "long"
+    ],
+    "description": "Locks naturelles ou faux locks au crochet, longues ou mi-longues.",
+    "duration": "4 à 8 h"
+  },
+  {
+    "id": "tissage_long_lisse",
+    "name": "Tissage long lisse",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/tissage_long_lisse.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "carre"
+    ],
+    "description": "Mèches cousues sur nattes, longueur sous les épaules, raie sur le côté.",
+    "duration": "2 à 4 h"
+  },
+  {
+    "id": "tissage_boucle",
+    "name": "Tissage bouclé",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/tissage_boucle.jpg",
+    "faces": [
+      "ovale",
+      "long",
+      "carre",
+      "coeur"
+    ],
+    "description": "Boucles volumineuses qui adoucissent les traits et élargissent le bas du visage.",
+    "duration": "2 à 4 h"
+  },
+  {
+    "id": "perruque_carre",
+    "name": "Perruque coupe carrée",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/perruque_carre.jpg",
+    "faces": [
+      "ovale",
+      "coeur",
+      "long",
+      "losange"
+    ],
+    "description": "Carré au niveau du menton : ajoute du volume en bas du visage.",
+    "duration": "1 h"
+  },
+  {
+    "id": "chignon_haut",
+    "name": "Chignon haut",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/chignon_haut.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "carre"
+    ],
+    "description": "Chignon relevé sur le dessus de la tête : idéal pour cérémonies, allonge le visage.",
+    "duration": "1 à 2 h"
+  },
+  {
+    "id": "afro_naturel",
+    "name": "Afro naturel",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/afro_naturel.jpg",
+    "faces": [
+      "ovale",
+      "long",
+      "coeur",
+      "losange"
+    ],
+    "description": "Cheveux naturels mis en forme, volume tout autour.",
+    "duration": "1 h"
+  },
+  {
+    "id": "coupe_courte",
+    "name": "Coupe courte (TWA)",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/coupe_courte.jpg",
+    "faces": [
+      "ovale",
+      "coeur",
+      "losange"
+    ],
+    "description": "Cheveux naturels très courts, faciles à entretenir.",
+    "duration": "30 min à 1 h"
+  },
+  {
+    "id": "defrisage_brushing",
+    "name": "Défrisage + brushing",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/defrisage_brushing.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "carre"
+    ],
+    "description": "Cheveux lissés puis mis en forme au brushing.",
+    "duration": "2 à 3 h"
+  },
+  {
+    "id": "crochet_braids",
+    "name": "Crochet braids",
+    "category": "Coiffures",
+    "photo": "assets/catalogue/coiffures/crochet_braids.jpg",
+    "faces": [
+      "ovale",
+      "long",
+      "carre",
+      "coeur"
+    ],
+    "description": "Mèches bouclées ou ondulées posées au crochet sur nattes : rapide et volumineux.",
+    "duration": "2 à 3 h"
+  },
+  {
+    "id": "vernis_semi_permanent",
+    "name": "Vernis semi-permanent",
+    "category": "Ongles",
+    "photo": "assets/catalogue/ongles/vernis_semi_permanent.jpg",
+    "faces": [],
+    "description": "Couleur brillante qui tient 2 à 3 semaines sans s'écailler.",
+    "duration": "45 min"
+  },
+  {
+    "id": "pose_gel",
+    "name": "Pose de gel",
+    "category": "Ongles",
+    "photo": "assets/catalogue/ongles/pose_gel.jpg",
+    "faces": [],
+    "description": "Ongles rallongés et renforcés au gel, forme au choix (amande, carrée, ballerine).",
+    "duration": "1 h 30"
+  },
+  {
+    "id": "capsules",
+    "name": "Faux ongles (capsules)",
+    "category": "Ongles",
+    "photo": "assets/catalogue/ongles/capsules.jpg",
+    "faces": [],
+    "description": "Capsules collées puis décorées : longueur immédiate.",
+    "duration": "1 h"
+  },
+  {
+    "id": "nail_art",
+    "name": "Nail art",
+    "category": "Ongles",
+    "photo": "assets/catalogue/ongles/nail_art.jpg",
+    "faces": [],
+    "description": "Motifs, strass et dessins sur les ongles.",
+    "duration": "1 à 2 h"
+  },
+  {
+    "id": "french_manucure",
+    "name": "French manucure",
+    "category": "Ongles",
+    "photo": "assets/catalogue/ongles/french_manucure.jpg",
+    "faces": [],
+    "description": "Ongle naturel avec bout blanc : sobre et élégant.",
+    "duration": "45 min"
+  },
+  {
+    "id": "maquillage_jour",
+    "name": "Maquillage naturel (jour)",
+    "category": "Maquillage",
+    "photo": "assets/catalogue/maquillage/maquillage_jour.jpg",
+    "faces": [],
+    "description": "Teint unifié, mascara, gloss : léger pour le quotidien.",
+    "duration": "30 min"
+  },
+  {
+    "id": "maquillage_soiree",
+    "name": "Maquillage de soirée",
+    "category": "Maquillage",
+    "photo": "assets/catalogue/maquillage/maquillage_soiree.jpg",
+    "faces": [],
+    "description": "Teint parfait, yeux charbonneux ou pailletés, lèvres intenses.",
+    "duration": "1 h"
+  },
+  {
+    "id": "maquillage_mariee",
+    "name": "Maquillage de mariée",
+    "category": "Maquillage",
+    "photo": "assets/catalogue/maquillage/maquillage_mariee.jpg",
+    "faces": [],
+    "description": "Maquillage longue tenue pour le grand jour, avec essai conseillé.",
+    "duration": "1 h 30"
+  },
+  {
+    "id": "soin_visage",
+    "name": "Soin du visage",
+    "category": "Soins",
+    "photo": "assets/catalogue/soins/soin_visage.jpg",
+    "faces": [],
+    "description": "Nettoyage, gommage, masque et hydratation.",
+    "duration": "1 h"
+  },
+  {
+    "id": "soin_cheveux",
+    "name": "Soin profond des cheveux",
+    "category": "Soins",
+    "photo": "assets/catalogue/soins/soin_cheveux.jpg",
+    "faces": [],
+    "description": "Bain d'huile ou masque hydratant pour cheveux secs ou abîmés.",
+    "duration": "1 h"
+  },
+  {
+    "id": "sourcils",
+    "name": "Épilation / dessin des sourcils",
+    "category": "Autres",
+    "photo": "assets/catalogue/autres/sourcils.jpg",
+    "faces": [],
+    "description": "Sourcils nets et bien dessinés pour structurer le regard.",
+    "duration": "20 min"
+  },
+  {
+    "id": "extensions_cils",
+    "name": "Extensions de cils",
+    "category": "Autres",
+    "photo": "assets/catalogue/autres/extensions_cils.jpg",
+    "faces": [],
+    "description": "Cils posés un à un pour un regard intense sans mascara.",
+    "duration": "1 h 30"
+  },
+  {
+    "id": "henne",
+    "name": "Henné décoratif",
+    "category": "Autres",
+    "photo": "assets/catalogue/autres/henne.jpg",
+    "faces": [],
+    "description": "Motifs au henné sur les mains et les pieds.",
+    "duration": "1 à 2 h"
+  }
+]

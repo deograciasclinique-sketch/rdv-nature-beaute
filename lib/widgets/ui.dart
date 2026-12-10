@@ -193,32 +193,44 @@ class PhotoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bytes = photoBytes(uri);
-    Widget inner = bytes != null
-        ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true, width: width, height: height)
-        : Container(
-            color: C.pink,
-            width: width,
-            height: height,
-            alignment: Alignment.center,
-            child: const Text('💇🏾‍♀️', style: TextStyle(fontSize: 28)),
-          );
+    final placeholder = Container(
+      color: C.pink,
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      child: const Text('💇🏾‍♀️', style: TextStyle(fontSize: 28)),
+    );
+    // Photo du catalogue général, rangée dans l'APK : "asset:assets/catalogue/…"
+    final asset = assetPath(uri);
+    final bytes = asset == null ? photoBytes(uri) : null;
+    Widget inner = asset != null
+        ? Image.asset(asset, fit: BoxFit.cover, width: width, height: height, errorBuilder: (_, __, ___) => placeholder)
+        : bytes != null
+            ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true, width: width, height: height)
+            : placeholder;
     if (expand) return ClipRRect(borderRadius: BorderRadius.circular(radius), child: SizedBox.expand(child: inner));
     if (aspectRatio != null) inner = AspectRatio(aspectRatio: aspectRatio!, child: inner);
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: SizedBox(width: width, height: height, child: inner));
   }
 }
 
+/// Chemin d'une photo du catalogue rangée dans l'APK, ou null.
+String? assetPath(String? uri) => uri != null && uri.startsWith('asset:') ? uri.substring(6) : null;
+
 void zoomPhoto(BuildContext context, String? uri) {
-  final bytes = photoBytes(uri);
-  if (bytes == null) return;
+  final asset = assetPath(uri);
+  final bytes = asset == null ? photoBytes(uri) : null;
+  if (asset == null && bytes == null) return;
+  final img = asset != null
+      ? Image.asset(asset, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox())
+      : Image.memory(bytes!, fit: BoxFit.contain);
   showDialog(
     context: context,
     builder: (c) => GestureDetector(
       onTap: () => Navigator.pop(c),
       child: Dialog.fullscreen(
         backgroundColor: Colors.black87,
-        child: InteractiveViewer(child: Center(child: Image.memory(bytes, fit: BoxFit.contain))),
+        child: InteractiveViewer(child: Center(child: img)),
       ),
     ),
   );
