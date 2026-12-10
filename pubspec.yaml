@@ -23,6 +23,8 @@ dependencies:
   shared_preferences: ^2.3.3
   # Analyse du selfie (forme du visage), gratuite et sur le téléphone
   google_mlkit_face_detection: ^0.13.0
+  # Vignettes des modèles partagés (réduction des photos, en Dart pur)
+  image: ^4.2.0
 
 dev_dependencies:
   flutter_test:

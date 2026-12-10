@@ -3,15 +3,22 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'shared_catalogue.dart';
+
 /// Un modèle du catalogue général (photos rangées dans l'APK, dossier assets/catalogue).
 class CatalogueItem {
   final String id;
   final String name;
   final String category; // Coiffures, Ongles, Maquillage, Soins, Autres
-  final String photo; // chemin de l'image dans l'APK, ex : assets/catalogue/coiffures/box_braids.webp
+  /// Photo : chemin dans l'APK (assets/catalogue/…) ou photo d'un salon (data:image/…).
+  final String photo;
   final String description;
   final String duration;
   final List<String> faces; // formes de visage conseillées ; vide = convient à toutes
+
+  /// Modèle partagé par un salon (catalogueShared/{sharedDocId}), sinon null.
+  final String? sharedDocId;
+  final String salonName;
 
   const CatalogueItem({
     required this.id,
@@ -21,10 +28,24 @@ class CatalogueItem {
     this.description = '',
     this.duration = '',
     this.faces = const [],
+    this.sharedDocId,
+    this.salonName = '',
   });
 
+  CatalogueItem copyWithPhoto(String p) => CatalogueItem(
+        id: id,
+        name: name,
+        category: category,
+        photo: p,
+        description: description,
+        duration: duration,
+        faces: faces,
+        sharedDocId: sharedDocId,
+        salonName: salonName,
+      );
+
   /// Valeur stockée dans un rendez-vous (lisible par PhotoBox).
-  String get photoRef => 'asset:$photo';
+  String get photoRef => photo.startsWith('data:') || photo.startsWith('http') ? photo : 'asset:$photo';
 
   bool suits(String? face) => face == null || faces.isEmpty || faces.contains(face);
 
@@ -65,6 +86,7 @@ Future<List<CatalogueItem>> loadCatalogue() async {
 }
 
 Future<CatalogueItem?> catalogueItemById(String id) async {
+  if (id.startsWith('shared:')) return sharedItemById(id.substring(7));
   for (final it in await loadCatalogue()) {
     if (it.id == id) return it;
   }

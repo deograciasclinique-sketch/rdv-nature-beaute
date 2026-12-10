@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../catalogue/face_shapes.dart';
+import '../../catalogue/shared_catalogue.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -63,6 +65,7 @@ class _ModelsScreenState extends State<ModelsScreen> {
                               Text(money(m['price']), style: const TextStyle(color: C.primary, fontWeight: FontWeight.w800)),
                               Muted('${m['category'] ?? ''}', size: 11),
                               if (m['active'] == false) const Badge2('Masqué', color: C.muted),
+                              if (m['shared'] == true) const Badge2('📖 Catalogue général', color: C.info),
                             ]),
                           ),
                         ]),
@@ -92,7 +95,11 @@ class _ModelFormState extends State<ModelForm> {
   late final _desc = TextEditingController(text: widget.model?['description'] ?? '');
   late String _category = widget.model?['category'] ?? 'Tresses';
   late bool _active = widget.model?['active'] != false;
+  late final List<String> _faces = ((widget.model?['faces'] as List?) ?? const []).map((e) => '$e').toList();
+  late bool _shared = widget.model?['shared'] == true;
   bool _saving = false;
+
+  bool get _isHair => catalogueCategoryOf(_category) == 'Coiffures';
 
   CollectionReference<J> get _col => db.collection('salons').doc(context.read<AppState>().salon!['id']).collection('models');
 
@@ -116,13 +123,29 @@ class _ModelFormState extends State<ModelForm> {
       'category': _category,
       'description': _desc.text.trim(),
       'active': _active,
+      'faces': _isHair ? _faces : <String>[],
+      'shared': _shared,
       'updatedAt': FieldValue.serverTimestamp(),
     };
+    final salon = context.read<AppState>().salon!;
     try {
+      String modelId;
       if (widget.model != null) {
-        await col.doc(widget.model!['id']).update(data);
+        modelId = widget.model!['id'];
+        await col.doc(modelId).update(data);
       } else {
-        await col.add({...data, 'createdAt': FieldValue.serverTimestamp()});
+        modelId = (await col.add({...data, 'createdAt': FieldValue.serverTimestamp()})).id;
+      }
+      // Catalogue général : on (re)propose le modèle, ou on le retire.
+      try {
+        if (_shared && _active) {
+          await shareModel(salon: salon, modelId: modelId, model: data);
+          if (mounted) toast(context, 'Modèle envoyé pour validation au catalogue général 📖');
+        } else if (widget.model?['shared'] == true) {
+          await unshareModel('${salon['id']}', modelId);
+        }
+      } catch (e) {
+        if (mounted) toast(context, 'Modèle enregistré, mais pas envoyé au catalogue : $e');
       }
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -137,6 +160,11 @@ class _ModelFormState extends State<ModelForm> {
     final col = _col;
     if (!await confirmDialog(context, 'Supprimer ce modèle ?', _name.text, ok: 'Supprimer', danger: true)) return;
     await col.doc(widget.model!['id']).delete();
+    if (widget.model!['shared'] == true && mounted) {
+      try {
+        await unshareModel('${context.read<AppState>().salon!['id']}', widget.model!['id']);
+      } catch (_) {}
+    }
     if (mounted) Navigator.pop(context);
   }
 
@@ -175,9 +203,54 @@ class _ModelFormState extends State<ModelForm> {
           value: _active,
           onChanged: (v) => setState(() => _active = v),
         ),
+        if (_isHair) ...[
+          const Label('Va bien aux visages (pour le tri du catalogue)'),
+          Wrap(
+            children: faceShapes
+                .map((f) => SelChip(f.label,
+                    selected: _faces.contains(f.id),
+                    onTap: () => setState(() {
+                          if (!_faces.remove(f.id)) _faces.add(f.id);
+                        })))
+                .toList(),
+          ),
+        ],
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          activeColor: C.primary,
+          title: const Text('📖 Proposer au catalogue général', style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: const Text("Toutes les clientes de l'application verront ce modèle avec le nom de votre salon, "
+              'après validation. Gratuit.'),
+          value: _shared,
+          onChanged: (v) => setState(() => _shared = v),
+        ),
+        if (widget.model != null && widget.model!['shared'] == true) _SharedStatus(modelId: widget.model!['id']),
         Btn('Enregistrer', onPressed: _save, loading: _saving),
         if (widget.model != null) Btn('🗑 Supprimer', kind: BtnKind.outline, onPressed: _delete),
       ]),
+    );
+  }
+}
+
+/// État du modèle dans le catalogue général (en attente, validé, refusé).
+class _SharedStatus extends StatelessWidget {
+  final String modelId;
+  const _SharedStatus({required this.modelId});
+  @override
+  Widget build(BuildContext context) {
+    final salonId = '${context.read<AppState>().salon!['id']}';
+    return StreamBuilder<DocumentSnapshot<J>>(
+      stream: sharedCol.doc(sharedId(salonId, modelId)).snapshots(),
+      builder: (c, snap) {
+        if (snap.hasError || !(snap.data?.exists ?? false)) return const SizedBox();
+        final d = snap.data!.data()!;
+        final (label, color) = switch (d['status']) {
+          'approved' => ('✅ Visible dans le catalogue général', C.success),
+          'rejected' => ('❌ Refusé${'${d['rejectReason'] ?? ''}'.isNotEmpty ? ' : ${d['rejectReason']}' : ''}', C.danger),
+          _ => ('⏳ En attente de validation', C.warning),
+        };
+        return Padding(padding: const EdgeInsets.only(bottom: 8), child: Badge2(label, color: color));
+      },
     );
   }
 }

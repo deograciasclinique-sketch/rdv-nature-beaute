@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../catalogue/catalogue_data.dart';
 import '../../catalogue/face_shapes.dart';
+import '../../catalogue/shared_catalogue.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -32,7 +33,8 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> _load() async {
-    final items = await loadCatalogue();
+    // Modèles des salons validés d'abord (nouveautés), puis le catalogue de l'APK.
+    final items = [...await loadSharedApproved(), ...await loadCatalogue()];
     final face = await getFaceShape();
     final favs = await getFavorites();
     if (mounted) setState(() { _items = items; _face = face; _favs = favs; });
@@ -75,6 +77,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
             Muted('${categoryEmoji[it.category] ?? ''} ${it.category}', size: 12),
+            if (it.salonName.isNotEmpty) Muted('💈 ${it.salonName}', size: 11),
           ]),
         ),
       ]),
@@ -166,16 +169,20 @@ class CatalogueItemScreen extends StatefulWidget {
 class _CatalogueItemScreenState extends State<CatalogueItemScreen> {
   bool _fav = false;
   bool _busy = false;
+  late CatalogueItem _item = widget.item;
 
   @override
   void initState() {
     super.initState();
     getFavorites().then((f) { if (mounted) setState(() => _fav = f.contains(widget.item.id)); });
+    if (widget.item.sharedDocId != null) {
+      withFullPhoto(widget.item).then((x) { if (mounted) setState(() => _item = x); });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final it = widget.item;
+    final it = _item;
     final face = faceShapeById(widget.face);
     final suitsFace = face != null && it.faces.contains(face.id);
     return Scaffold(
@@ -194,6 +201,7 @@ class _CatalogueItemScreenState extends State<CatalogueItemScreen> {
         const SizedBox(height: 12),
         Text(it.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
         Muted('${categoryEmoji[it.category] ?? ''} ${it.category}${it.duration.isNotEmpty ? '  ·  ⏱ ${it.duration}' : ''}'),
+        if (it.salonName.isNotEmpty) Muted('💈 Modèle proposé par ${it.salonName}', size: 12),
         if (suitsFace)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -258,7 +266,8 @@ Future<void> proposeToSalon(BuildContext context, CatalogueItem item) async {
       if (context.mounted) toast(context, "Votre salon n'accepte pas de réservations en ligne pour le moment. Contactez-le directement.");
       return;
     }
-    await nav.push(MaterialPageRoute(builder: (_) => BookScreen(salonId: salonId!, catalogueItem: item)));
+    final full = await withFullPhoto(item); // photo entière pour le salon
+    await nav.push(MaterialPageRoute(builder: (_) => BookScreen(salonId: salonId!, catalogueItem: full)));
   } catch (e) {
     if (context.mounted) toast(context, 'Erreur : $e');
   }

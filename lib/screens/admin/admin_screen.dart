@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../../catalogue/shared_catalogue.dart';
 import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/ui.dart';
@@ -59,10 +60,12 @@ class _AdminScreenState extends State<AdminScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Administration')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Row(children: [
+        Wrap(children: [
           SelChip('Salons', selected: _tab == 'salons', onTap: () => setState(() => _tab = 'salons')),
-          SelChip('Paramètres & version', selected: _tab == 'cfg', onTap: () => setState(() => _tab = 'cfg')),
+          SelChip('Catalogue', selected: _tab == 'catalogue', onTap: () => setState(() => _tab = 'catalogue')),
+          SelChip('Paramètres', selected: _tab == 'cfg', onTap: () => setState(() => _tab = 'cfg')),
         ]),
+        if (_tab == 'catalogue') const CatalogueModeration(),
         if (_tab == 'salons')
           StreamBuilder<QuerySnapshot<J>>(
             stream: _stream,
@@ -108,6 +111,8 @@ class _AdminScreenState extends State<AdminScreen> {
               ]);
             },
           )
+        else if (_tab == 'catalogue')
+          const SizedBox()
         else if (!_cfgLoaded)
           const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()))
         else ...[
@@ -126,5 +131,93 @@ class _AdminScreenState extends State<AdminScreen> {
         ],
       ]),
     );
+  }
+}
+
+/// Validation des modèles que les salons proposent au catalogue général.
+class CatalogueModeration extends StatefulWidget {
+  const CatalogueModeration({super.key});
+  @override
+  State<CatalogueModeration> createState() => _CatalogueModerationState();
+}
+
+class _CatalogueModerationState extends State<CatalogueModeration> {
+  String _status = 'pending';
+
+  Future<void> _set(J d, String status) async {
+    String reason = '';
+    if (status == 'rejected') {
+      final c = TextEditingController();
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (x) => AlertDialog(
+          title: const Text('Refuser ce modèle ?'),
+          content: TextField(controller: c, decoration: const InputDecoration(hintText: 'Motif (ex : photo floue)')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(x, false), child: const Text('Annuler')),
+            TextButton(onPressed: () => Navigator.pop(x, true), child: const Text('Refuser', style: TextStyle(color: C.danger))),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      reason = c.text.trim();
+    }
+    await sharedCol.doc(d['id']).update({
+      'status': status,
+      'rejectReason': reason,
+      if (status == 'approved') 'approvedAt': FieldValue.serverTimestamp(),
+    });
+    if (mounted) toast(context, status == 'approved' ? 'Modèle publié dans le catalogue ✅' : 'Modèle refusé');
+  }
+
+  Future<void> _zoom(J d) async {
+    final p = await sharedPhotos.doc(d['id']).get();
+    if (mounted) zoomPhoto(context, (p.data()?['photo'] ?? d['thumb']) as String?);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Muted('Modèles proposés par les salons. Validez-les pour que toutes les clientes les voient.'),
+      const SizedBox(height: 8),
+      Wrap(children: [
+        SelChip('⏳ En attente', selected: _status == 'pending', onTap: () => setState(() => _status = 'pending')),
+        SelChip('✅ Publiés', selected: _status == 'approved', onTap: () => setState(() => _status = 'approved')),
+        SelChip('❌ Refusés', selected: _status == 'rejected', onTap: () => setState(() => _status = 'rejected')),
+      ]),
+      StreamBuilder<QuerySnapshot<J>>(
+        key: ValueKey(_status),
+        stream: sharedCol.where('status', isEqualTo: _status).snapshots(),
+        builder: (c, snap) {
+          if (snap.hasError) return Muted('Erreur : ${snap.error}');
+          if (!snap.hasData) return const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()));
+          final list = snap.data!.docs.map(docMap).toList();
+          if (list.isEmpty) return const EmptyState('Rien ici pour le moment.');
+          return Column(
+            children: list
+                .map((d) => CardBox(
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        GestureDetector(onTap: () => _zoom(d), child: PhotoBox(d['thumb'] as String?, width: 80, height: 106, radius: 10)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('${d['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                            Muted('${d['category']} · ${d['salonName']}${'${d['city'] ?? ''}'.isNotEmpty ? ' (${d['city']})' : ''}', size: 12),
+                            if (((d['faces'] as List?) ?? []).isNotEmpty) Muted('Visages : ${(d['faces'] as List).join(', ')}', size: 12),
+                            if ('${d['rejectReason'] ?? ''}'.isNotEmpty) Muted('Motif : ${d['rejectReason']}', size: 12),
+                            const SizedBox(height: 6),
+                            Wrap(spacing: 6, runSpacing: 6, children: [
+                              if (_status != 'approved') Btn('Valider', small: true, kind: BtnKind.success, onPressed: () => _set(d, 'approved')),
+                              if (_status != 'rejected') Btn('Refuser', small: true, kind: BtnKind.outline, onPressed: () => _set(d, 'rejected')),
+                            ]),
+                          ]),
+                        ),
+                      ]),
+                    ))
+                .toList(),
+          );
+        },
+      ),
+    ]);
   }
 }
