@@ -12,6 +12,7 @@ import '../client/book_screen.dart';
 import '../client/client_shell.dart' show JoinSalon;
 import '../guest_shell.dart';
 import 'face_shape_screen.dart';
+import 'makeup_tryon_screen.dart';
 
 /// Catalogue général : visible dès l'ouverture de l'APK, même sans compte.
 class CatalogueScreen extends StatefulWidget {
@@ -125,6 +126,21 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
             Icon(Icons.chevron_right, color: face == null ? Colors.white : C.primary),
           ]),
         ),
+        CardBox(
+          color: C.pink,
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MakeupTryOnScreen())),
+          child: const Row(children: [
+            Text('💄', style: TextStyle(fontSize: 30)),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Essayer un maquillage sur ma photo', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                Text('Rouge à lèvres, blush, fard, sourcils', style: TextStyle(fontSize: 13, color: C.muted)),
+              ]),
+            ),
+            Icon(Icons.chevron_right, color: C.primary),
+          ]),
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -218,6 +234,9 @@ class _CatalogueItemScreenState extends State<CatalogueItemScreen> {
           ),
         ],
         const SizedBox(height: 16),
+        if (it.category == 'Maquillage')
+          Btn('🪞 Essayer un maquillage sur ma photo', kind: BtnKind.accent,
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MakeupTryOnScreen()))),
         Btn('💈 Proposer à mon salon', loading: _busy, onPressed: () async {
           setState(() => _busy = true);
           await proposeToSalon(context, it);

@@ -1,10 +1,18 @@
+import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' show Offset;
+
+import 'package:flutter/foundation.dart' show compute;
+import 'package:image/image.dart' as img;
 
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import 'face_analysis_result.dart';
+import 'makeup_engine.dart';
 
 export 'face_analysis_result.dart';
+export 'makeup_engine.dart' show MakeupFace;
 
 const bool faceAnalysisSupported = true;
 
@@ -82,4 +90,57 @@ double _widthAt(List<math.Point<double>> pts, double y) {
   }
   if (xs.length < 2) return 0;
   return xs.reduce(math.max) - xs.reduce(math.min);
+}
+
+/// Photo redressée (sens EXIF) et réduite à 1080 px : la même image sert à ML Kit et à l'affichage.
+(Uint8List, int, int)? _normalize(Uint8List raw) {
+  var im = img.decodeImage(raw);
+  if (im == null) return null;
+  im = img.bakeOrientation(im);
+  if (im.width > 1080) im = img.copyResize(im, width: 1080);
+  return (Uint8List.fromList(img.encodeJpg(im, quality: 92)), im.width, im.height);
+}
+
+/// Repère lèvres, yeux, sourcils et joues pour l'essayage maquillage (sur le téléphone).
+Future<MakeupFace?> detectMakeupFace(String path) async {
+  final n = await compute(_normalize, await File(path).readAsBytes());
+  if (n == null) return null;
+  final (bytes, w, h) = n;
+  final norm = File('${path}_rdv.jpg');
+  await norm.writeAsBytes(bytes);
+  final detector = FaceDetector(options: FaceDetectorOptions(enableContours: true, performanceMode: FaceDetectorMode.accurate));
+  try {
+    final faces = [...await detector.processImage(InputImage.fromFilePath(norm.path))];
+    if (faces.isEmpty) return null;
+    faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height).compareTo(a.boundingBox.width * a.boundingBox.height));
+    final c = faces.first.contours;
+    List<Offset> pts(FaceContourType t) => (c[t]?.points ?? const []).map((p) => Offset(p.x.toDouble(), p.y.toDouble())).toList();
+    Offset? one(FaceContourType t) {
+      final l = pts(t);
+      return l.isEmpty ? null : l.first;
+    }
+
+    return MakeupFace(
+      bytes: bytes,
+      width: w,
+      height: h,
+      face: pts(FaceContourType.face),
+      upperLipTop: pts(FaceContourType.upperLipTop),
+      upperLipBottom: pts(FaceContourType.upperLipBottom),
+      lowerLipTop: pts(FaceContourType.lowerLipTop),
+      lowerLipBottom: pts(FaceContourType.lowerLipBottom),
+      leftEye: pts(FaceContourType.leftEye),
+      rightEye: pts(FaceContourType.rightEye),
+      leftBrowTop: pts(FaceContourType.leftEyebrowTop),
+      leftBrowBottom: pts(FaceContourType.leftEyebrowBottom),
+      rightBrowTop: pts(FaceContourType.rightEyebrowTop),
+      rightBrowBottom: pts(FaceContourType.rightEyebrowBottom),
+      leftCheek: one(FaceContourType.leftCheek),
+      rightCheek: one(FaceContourType.rightCheek),
+    );
+  } catch (_) {
+    return null;
+  } finally {
+    await detector.close();
+  }
 }
