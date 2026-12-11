@@ -1,7 +1,7 @@
 name: rdv_nature_beaute
 description: "RDV NATURE ET BEAUTÉ – rendez-vous et gestion pour salons de coiffure et de beauté"
 publish_to: 'none'
-version: 1.2.0+3
+version: 1.3.0+4
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -25,6 +25,8 @@ dependencies:
   google_mlkit_face_detection: ^0.13.0
   # Vignettes des modèles partagés (réduction des photos, en Dart pur)
   image: ^4.2.0
+  # QR code de l'affiche du salon
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

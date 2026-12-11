@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer RDV NATURE ET BEAUTÉ</title>
+<meta name="theme-color" content="#7A1E5A">
+<link rel="icon" href="/favicon.png">
+<style>
+  :root { --p:#7A1E5A; --pd:#5A1342; --a:#E8A33D; --pink:#F7E1EE; --bg:#FBF6F9; --t:#2B1B26; --m:#7D6B77; --ok:#2E8B57; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--t); line-height:1.45; }
+  header { background:var(--p); color:#fff; text-align:center; padding:26px 16px 22px; }
+  header img { width:84px; height:84px; border-radius:50%; background:#fff; }
+  header h1 { font-size:22px; margin:10px 0 2px; }
+  header p { margin:0; color:var(--a); font-weight:700; }
+  main { max-width:520px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border-radius:18px; padding:18px; margin-bottom:14px; box-shadow:0 3px 10px rgba(122,30,90,.08); }
+  .code { text-align:center; background:var(--pink); }
+  .code b { display:block; font-size:34px; letter-spacing:6px; color:var(--pd); }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; font-weight:800; font-size:17px; padding:16px; border-radius:14px; border:0; cursor:pointer; margin:8px 0; }
+  .btn-p { background:var(--p); color:#fff; }
+  .btn-a { background:var(--a); color:#fff; }
+  .btn-o { background:#fff; color:var(--p); border:2px solid var(--p); }
+  ol { padding-left:0; list-style:none; counter-reset:s; margin:8px 0 0; }
+  ol li { counter-increment:s; display:flex; gap:12px; align-items:flex-start; margin:12px 0; }
+  ol li::before { content:counter(s); flex:0 0 30px; height:30px; border-radius:50%; background:var(--p); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .muted { color:var(--m); font-size:14px; }
+  .warn { background:#FFF4E0; border-left:4px solid var(--a); padding:10px 12px; border-radius:8px; font-size:14px; }
+  .ios-share { display:inline-block; border:1.5px solid var(--p); border-radius:6px; padding:0 6px; font-weight:800; color:var(--p); }
+  .hide { display:none; }
+  .tabs { display:flex; gap:8px; margin-bottom:10px; }
+  .tabs button { flex:1; padding:10px; border-radius:20px; border:1.5px solid #EADCE4; background:#fff; font-weight:700; cursor:pointer; }
+  .tabs button.on { background:var(--p); color:#fff; border-color:var(--p); }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--t); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/assets/icon.png" alt="">
+  <h1>RDV NATURE ET BEAUTÉ</h1>
+  <p>Choisissez votre style, réservez en 1 minute ✨</p>
+</header>
+
+<main>
+  <div class="card code hide" id="codeCard">
+    <div class="muted">Code de votre salon</div>
+    <b id="codeTxt"></b>
+    <div class="muted">✅ Il sera rempli automatiquement dans l'application.</div>
+  </div>
+
+  <div class="tabs">
+    <button id="tA" onclick="show('android')">🤖 Android</button>
+    <button id="tI" onclick="show('ios')">🍎 iPhone</button>
+  </div>
+
+  <!-- ANDROID -->
+  <section id="android" class="card hide">
+    <a class="btn btn-p" id="apkBtn" href="#" onclick="return getApk()">📥 Télécharger l'application</a>
+    <div class="muted" id="apkInfo" style="text-align:center">Fichier d'environ 20 Mo</div>
+    <ol>
+      <li><div>Touchez <b>Télécharger l'application</b>, puis attendez la fin du téléchargement.</div></li>
+      <li><div>Ouvrez le fichier <b>.apk</b> (dans la notification ou dans « Téléchargements »).</div></li>
+      <li><div>Si le téléphone demande, touchez <b>Paramètres</b> → activez <b>« Autoriser cette source »</b> → revenez en arrière.</div></li>
+      <li><div>Touchez <b>Installer</b>, puis <b>Ouvrir</b>.</div></li>
+      <li><div>Créez votre compte <b>« Cliente »</b> : le code du salon est déjà rempli. 🎉</div></li>
+    </ol>
+    <div class="warn">Si Google Play Protect affiche un avertissement, touchez <b>« Plus de détails » → « Installer quand même »</b>. L'application ne vient simplement pas du Play Store.</div>
+  </section>
+
+  <!-- IPHONE -->
+  <section id="ios" class="card hide">
+    <div class="warn hide" id="notSafari">⚠️ Ouvrez cette page dans <b>Safari</b> (touchez ⋯ ou l'icône boussole → « Ouvrir dans Safari »). L'installation ne marche que depuis Safari.</div>
+    <a class="btn btn-p" id="webBtn" href="/">📲 Ouvrir l'application</a>
+    <ol>
+      <li><div>Touchez <b>Ouvrir l'application</b> ci-dessus.</div></li>
+      <li><div>En bas de Safari, touchez le bouton <span class="ios-share">⬆︎ Partager</span>.</div></li>
+      <li><div>Faites défiler et touchez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</div></li>
+      <li><div>L'icône <b>RDV</b> apparaît sur votre écran : ouvrez-la et créez votre compte « Cliente ». Le code du salon est déjà rempli. 🎉</div></li>
+    </ol>
+  </section>
+
+  <div class="card">
+    <b>Pas envie d'installer ?</b>
+    <div class="muted">Utilisez l'application directement dans votre navigateur.</div>
+    <a class="btn btn-o" id="webBtn2" href="/">Utiliser sans installer</a>
+  </div>
+
+  <p class="muted" style="text-align:center">Gratuit pour les clientes · Paiement au salon</p>
+</main>
+<div id="toast"></div>
+
+<script>
+  // Lien de l'APK : repris de « Administration → Paramètres » de l'application (config/app.apkUrl).
+  var APK_DEFAUT = 'https://drive.google.com/uc?export=download&id=1_QXGTSySv8npu-61Qg-S7RtZoOii0OfS';
+  var FIRESTORE = 'https://firestore.googleapis.com/v1/projects/rdv-nature-et-beaute/databases/(default)/documents/config/app';
+  var apkUrl = APK_DEFAUT;
+
+  var code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) code = '';
+  var webUrl = '/' + (code ? '?code=' + code : '');
+  document.getElementById('webBtn').href = webUrl;
+  document.getElementById('webBtn2').href = webUrl;
+  if (code) {
+    document.getElementById('codeTxt').textContent = code;
+    document.getElementById('codeCard').classList.remove('hide');
+  }
+
+  fetch(FIRESTORE).then(function (r) { return r.json(); }).then(function (d) {
+    var f = d && d.fields || {};
+    var u = f.apkUrl && f.apkUrl.stringValue;
+    if (u) apkUrl = toDirect(u);
+    var v = f.latestVersion && f.latestVersion.stringValue;
+    if (v) document.getElementById('apkInfo').textContent = 'Version ' + v + ' · environ 20 Mo';
+  }).catch(function () {});
+
+  // Un lien Drive « /file/d/ID/view » devient un lien de téléchargement direct.
+  function toDirect(u) {
+    var m = u.match(/drive\.google\.com\/file\/d\/([^/?]+)/);
+    return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : u;
+  }
+
+  function toast(t) {
+    var e = document.getElementById('toast');
+    e.textContent = t; e.style.display = 'block';
+    setTimeout(function () { e.style.display = 'none'; }, 3500);
+  }
+
+  // L'APK lit « RDV-CODE » dans le presse-papiers pour remplir le code du salon.
+  function getApk() {
+    var go = function () { location.href = apkUrl; };
+    if (code && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText('RDV-' + code).then(function () { toast('Code du salon ' + code + ' mémorisé ✅'); setTimeout(go, 600); }, go);
+    } else { go(); }
+    return false;
+  }
+
+  function show(which) {
+    document.getElementById('android').classList.toggle('hide', which !== 'android');
+    document.getElementById('ios').classList.toggle('hide', which !== 'ios');
+    document.getElementById('tA').classList.toggle('on', which === 'android');
+    document.getElementById('tI').classList.toggle('on', which === 'ios');
+  }
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  if (isIOS && (/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|WhatsApp/i.test(ua))) {
+    document.getElementById('notSafari').classList.remove('hide');
+  }
+  show(isIOS ? 'ios' : 'android');
+</script>
+</body>
+</html>

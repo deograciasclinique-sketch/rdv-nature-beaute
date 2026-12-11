@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/app_state.dart';
+import '../../services/invite_code.dart';
 import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -96,6 +97,14 @@ class JoinSalon extends StatefulWidget {
 class _JoinSalonState extends State<JoinSalon> {
   final _code = TextEditingController();
   bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    findInviteCode().then((c) {
+      if (c != null && mounted && _code.text.isEmpty) setState(() => _code.text = c);
+    });
+  }
 
   Future<void> _join() async {
     final st = context.read<AppState>();

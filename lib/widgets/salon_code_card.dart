@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../screens/manager/poster_screen.dart';
 import '../theme.dart';
 import '../utils.dart';
 import 'ui.dart';
@@ -12,12 +13,10 @@ class SalonCodeCard extends StatelessWidget {
   const SalonCodeCard({super.key, required this.salon});
 
   String _message(String code) => '💇🏾‍♀️ ${salon['name']}\n\n'
-      'Prenez rendez-vous avec nous sur l\'application $appName.\n'
-      '👉 Code de notre salon : *$code*\n\n'
-      '1. Installez l\'application ou ouvrez : $webAppUrl\n'
-      '2. Créez votre compte (choisissez « Cliente »)\n'
-      '3. Saisissez le code $code\n\n'
-      'Vous verrez nos modèles, nos prix et nos promotions, et vous réservez en 1 minute !';
+      'Prenez rendez-vous avec nous sur l\'application $appName.\n\n'
+      '👉 Touchez ce lien (Android et iPhone) :\n${salonInstallLink(code)}\n\n'
+      'Installez l\'application, créez votre compte « Cliente » : le code de notre salon ($code) est déjà rempli.\n\n'
+      'Catalogue de modèles, conseils selon votre visage, et réservation en 1 minute !';
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +46,9 @@ class SalonCodeCard extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         Btn('WhatsApp', small: true, kind: BtnKind.success, onPressed: () => openUrl('https://wa.me/?text=${Uri.encodeComponent(_message(code))}')),
+        const SizedBox(height: 8),
+        Btn('🖨️ Affiche QR code à imprimer', small: true, kind: BtnKind.accent,
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PosterScreen(salon: salon)))),
       ]),
     );
   }

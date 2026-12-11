@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/invite_code.dart';
 import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -23,6 +24,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _city = TextEditingController();
   final _code = TextEditingController();
   bool _loading = false;
+  bool _codeAuto = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Code du salon venu du lien d'installation : rempli automatiquement.
+    findInviteCode().then((c) {
+      if (c != null && mounted && _code.text.isEmpty) setState(() { _code.text = c; _codeAuto = true; });
+    });
+  }
 
   Future<void> _register() async {
     final d = digits(_phone.text);
@@ -144,6 +155,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ],
         if (_role == 'client') ...[
           Field(label: 'Code du salon', hint: 'ex : K7M2QX (demandez-le à votre salon)', controller: _code),
+          if (_codeAuto) const Muted('✅ Code de votre salon rempli automatiquement.', size: 12),
         ],
         Btn('Créer mon compte', onPressed: _register, loading: _loading),
       ]),
