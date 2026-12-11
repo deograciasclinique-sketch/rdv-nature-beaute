@@ -57,7 +57,7 @@
   <!-- ANDROID -->
   <section id="android" class="card hide">
     <a class="btn btn-p" id="apkBtn" href="#" onclick="return getApk()">📥 Télécharger l'application</a>
-    <div class="muted" id="apkInfo" style="text-align:center">Fichier d'environ 20 Mo</div>
+    <div class="muted" id="apkInfo" style="text-align:center">Utilisez le Wi-Fi si possible</div>
     <ol>
       <li><div>Touchez <b>Télécharger l'application</b>, puis attendez la fin du téléchargement.</div></li>
       <li><div>Ouvrez le fichier <b>.apk</b> (dans la notification ou dans « Téléchargements »).</div></li>
@@ -111,7 +111,7 @@
     var u = f.apkUrl && f.apkUrl.stringValue;
     if (u) apkUrl = toDirect(u);
     var v = f.latestVersion && f.latestVersion.stringValue;
-    if (v) document.getElementById('apkInfo').textContent = 'Version ' + v + ' · environ 20 Mo';
+    if (v) document.getElementById('apkInfo').textContent = 'Version ' + v + ' · utilisez le Wi-Fi si possible';
   }).catch(function () {});
 
   // Un lien Drive « /file/d/ID/view » devient un lien de téléchargement direct.

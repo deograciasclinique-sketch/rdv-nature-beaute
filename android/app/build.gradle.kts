@@ -25,6 +25,9 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 23 // Firebase et ML Kit
         targetSdk = flutter.targetSdkVersion
+        // Seulement les téléphones 64 bits (presque tous les Android récents) :
+        // évite d'embarquer la détection de visage pour 4 types de processeurs (APK plus léger).
+        ndk { abiFilters += listOf("arm64-v8a") }
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
