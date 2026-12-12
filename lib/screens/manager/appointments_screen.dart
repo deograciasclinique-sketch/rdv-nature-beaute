@@ -18,6 +18,7 @@ class AppointmentsScreen extends StatefulWidget {
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
   List<J> _list = [];
   String _filter = 'todo';
+  String _who = '*'; // '*' = toutes les coiffeuses, '' = sans préférence
   StreamSubscription? _sub;
 
   @override
@@ -37,6 +38,17 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   J get _salon => context.read<AppState>().salon!;
 
+  List<String> get _stylists =>
+      ((context.read<AppState>().salon?['stylists'] as List?) ?? []).map((e) => '$e'.trim()).where((e) => e.isNotEmpty).toList();
+
+  /// Message de confirmation prêt à envoyer à la cliente sur WhatsApp.
+  String _confirmText(J a, int price, String stylist, String msg) =>
+      'Bonjour ${a['clientName']}, votre rendez-vous chez ${_salon['name']} est confirmé ✅\n'
+      '📅 ${prettyDate(a['date'])} à ${a['time']}\n'
+      '💇🏾‍♀️ ${a['type'] == 'custom' ? 'Votre modèle' : a['modelName']}${stylist.isNotEmpty ? ' avec $stylist' : ''}\n'
+      '💰 ${money(price)}'
+      '${msg.isNotEmpty ? '\n📝 $msg' : ''}\n\nÀ bientôt !';
+
   Future<void> _refuse(J a) async {
     final ok = await confirmDialog(context, 'Refuser / annuler ce rendez-vous ?', '${a['clientName']} – ${prettyDate(a['date'])} ${a['time']}',
         ok: 'Oui', danger: true);
@@ -52,7 +64,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     final price = TextEditingController(text: a['price'] != null ? '${numOf(a['price']).round()}' : '');
     final msg = TextEditingController();
     var pay = 'Espèces';
+    var stylist = '${a['stylist'] ?? ''}';
+    var sendWa = true;
     var saving = false;
+    final stylists = _stylists;
     final salonId = _salon['id'];
 
     await bottomForm(context, (c, setS) {
@@ -66,7 +81,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         try {
           final b = db.batch();
           if (mode == 'confirm') {
-            b.update(db.collection('appointments').doc(a['id']), {'status': 'confirmed', 'price': p, 'salonMessage': msg.text.trim()});
+            b.update(db.collection('appointments').doc(a['id']),
+                {'status': 'confirmed', 'price': p, 'salonMessage': msg.text.trim(), 'stylist': stylist});
+            b.set(db.collection('salons').doc(salonId).collection('busy').doc(a['id']),
+                {'date': a['date'], 'time': a['time'], 'clientId': a['clientId'], 'stylist': stylist});
           } else {
             b.update(db.collection('appointments').doc(a['id']), {'status': 'done', 'paidPrice': p});
             b.delete(db.collection('salons').doc(salonId).collection('busy').doc(a['id']));
@@ -86,6 +104,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             });
           }
           await b.commit();
+          if (mode == 'confirm' && sendWa && '${a['clientPhone'] ?? ''}'.isNotEmpty) {
+            openWhatsApp(a['clientPhone'], _confirmText(a, p, stylist, msg.text.trim()));
+          }
           if (c.mounted) Navigator.pop(c);
         } catch (e) {
           setS(() => saving = false);
@@ -102,9 +123,22 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           controller: price,
           keyboard: TextInputType.number,
         ),
-        if (mode == 'confirm')
-          Field(label: 'Message à la cliente (facultatif)', hint: 'ex : Venez avec les mèches', controller: msg)
-        else ...[
+        if (mode == 'confirm') ...[
+          if (stylists.isNotEmpty) ...[
+            const Label('Coiffeuse'),
+            Wrap(children: [
+              SelChip('Au choix', selected: stylist.isEmpty, onTap: () => setS(() => stylist = '')),
+              for (final n in stylists) SelChip(n, selected: stylist == n, onTap: () => setS(() => stylist = n)),
+            ]),
+          ],
+          Field(label: 'Message à la cliente (facultatif)', hint: 'ex : Venez avec les mèches', controller: msg),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: sendWa,
+            onChanged: (v) => setS(() => sendWa = v ?? true),
+            title: const Text('Envoyer la confirmation à la cliente sur WhatsApp'),
+          ),
+        ] else ...[
           const Label('Mode de paiement'),
           Wrap(children: payModes.map((m) => SelChip(m, selected: pay == m, onTap: () => setS(() => pay = m))).toList()),
         ],
@@ -129,6 +163,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       default:
         shown = _list.where((a) => !active(a) || '${a['date']}'.compareTo(t) < 0).toList();
     }
+    if (_who != '*') shown = shown.where((a) => '${a['stylist'] ?? ''}' == _who).toList();
+    final stylists = ((context.watch<AppState>().salon?['stylists'] as List?) ?? [])
+        .map((e) => '$e'.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
     final asc = _filter != 'history';
     shown.sort((a, b) => (asc ? 1 : -1) * '${a['date']}${a['time']}'.compareTo('${b['date']}${b['time']}'));
     final nTodo = _list.where((a) => a['status'] == 'pending').length;
@@ -144,6 +183,15 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           SelChip('Historique', selected: _filter == 'history', onTap: () => setState(() => _filter = 'history')),
         ]),
       ),
+      if (stylists.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          child: Wrap(children: [
+            SelChip('Toutes', selected: _who == '*', onTap: () => setState(() => _who = '*')),
+            for (final n in stylists) SelChip('💇🏾‍♀️ $n', selected: _who == n, onTap: () => setState(() => _who = n)),
+            SelChip('Sans coiffeuse', selected: _who == '', onTap: () => setState(() => _who = '')),
+          ]),
+        ),
       Expanded(
         child: shown.isEmpty
             ? const EmptyState('Aucun rendez-vous ici.')
@@ -167,6 +215,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                             ]),
                             Text(a['type'] == 'custom' ? '📸 Modèle envoyé par la cliente' : '${a['modelName']}'),
                             Muted('📅 ${prettyDate(a['date'])} à ${a['time']}'),
+                            if ('${a['stylist'] ?? ''}'.isNotEmpty) Muted('💇🏾‍♀️ avec ${a['stylist']}'),
                             Text(a['price'] != null ? money(a['price']) : 'Prix à fixer',
                                 style: const TextStyle(color: C.primary, fontWeight: FontWeight.w700)),
                             if ('${a['note'] ?? ''}'.isNotEmpty) Text('« ${a['note']} »', style: const TextStyle(fontStyle: FontStyle.italic)),

@@ -27,7 +27,11 @@ class _BookScreenState extends State<BookScreen> {
   J? _model;
   String? _date;
   String? _time;
-  List<String> _busy = [];
+  // Créneaux occupés : heure et coiffeuse (vide = sans préférence).
+  List<(String, String)> _busy = [];
+  String _stylist = ''; // '' = peu importe
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
   String? _photo;
   final _note = TextEditingController();
   bool _saving = false;
@@ -36,8 +40,15 @@ class _BookScreenState extends State<BookScreen> {
   @override
   void initState() {
     super.initState();
+    final p = context.read<AppState>().profile;
+    _name.text = '${p?['name'] ?? ''}';
+    _phone.text = '${p?['phone'] ?? ''}';
     _load();
   }
+
+  /// Coiffeuses du salon (réglages du salon).
+  List<String> get _stylists =>
+      ((_salon?['stylists'] as List?) ?? []).map((e) => '$e'.trim()).where((e) => e.isNotEmpty).toList();
 
   Future<void> _load() async {
     final s = await db.collection('salons').doc(widget.salonId).get();
@@ -51,6 +62,8 @@ class _BookScreenState extends State<BookScreen> {
   @override
   void dispose() {
     _busySub?.cancel();
+    _name.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -58,7 +71,7 @@ class _BookScreenState extends State<BookScreen> {
     setState(() { _date = d; _time = null; _busy = []; });
     _busySub?.cancel();
     _busySub = db.collection('salons').doc(widget.salonId).collection('busy').where('date', isEqualTo: d).snapshots().listen(
-          (s) => setState(() => _busy = s.docs.map((x) => '${x.data()['time']}').toList()),
+          (s) => setState(() => _busy = s.docs.map((x) => ('${x.data()['time']}', '${x.data()['stylist'] ?? ''}')).toList()),
         );
   }
 
@@ -82,9 +95,10 @@ class _BookScreenState extends State<BookScreen> {
     final out = <(String, bool)>[];
     for (var m = toMinutes('${s['openTime'] ?? '08:00'}'); m <= toMinutes('${s['closeTime'] ?? '20:00'}') - 30; m += 30) {
       final t = fromMinutes(m);
-      final taken = _busy.where((b) => b == t).length;
+      final taken = _busy.where((b) => b.$1 == t).length;
+      final stylistBusy = _stylist.isNotEmpty && _busy.any((b) => b.$1 == t && b.$2 == _stylist);
       final past = _date == today() && m <= nowMin + 30;
-      out.add((t, taken >= chairs || past));
+      out.add((t, taken >= chairs || stylistBusy || past));
     }
     return out;
   }
@@ -92,11 +106,18 @@ class _BookScreenState extends State<BookScreen> {
   Future<void> _confirm() async {
     if (widget.custom && _photo == null) { toast(context, 'Ajoutez la photo du modèle que vous voulez.'); return; }
     if (_date == null || _time == null) { toast(context, 'Choisissez un jour et une heure.'); return; }
+    final name = _name.text.trim();
+    final phone = digits(_phone.text);
+    if (name.isEmpty || phone.length < 8) { toast(context, 'Entrez votre nom et votre numéro WhatsApp.'); return; }
     final st = context.read<AppState>();
     final s = _salon!;
     final cat = widget.catalogueItem;
     setState(() => _saving = true);
     try {
+      // Nom et numéro gardés pour les prochaines réservations.
+      if (name != '${st.profile?['name'] ?? ''}' || phone != '${st.profile?['phone'] ?? ''}') {
+        await db.collection('users').doc(st.user!.uid).update({'name': name, 'phone': phone});
+      }
       final batch = db.batch();
       final ap = db.collection('appointments').doc();
       batch.set(ap, {
@@ -104,8 +125,9 @@ class _BookScreenState extends State<BookScreen> {
         'salonName': s['name'],
         'salonOwnerId': s['ownerId'],
         'clientId': st.user!.uid,
-        'clientName': st.profile?['name'] ?? '',
-        'clientPhone': st.profile?['phone'] ?? '',
+        'clientName': name,
+        'clientPhone': phone,
+        'stylist': _stylist,
         'type': widget.custom ? 'custom' : cat != null ? 'catalogue_general' : 'catalogue',
         'modelId': _model?['id'] ?? cat?.id,
         'modelName': cat != null ? '📖 ${cat.name} (${cat.category})' : _model?['name'] ?? 'Modèle personnel',
@@ -118,7 +140,7 @@ class _BookScreenState extends State<BookScreen> {
         'createdAt': FieldValue.serverTimestamp(),
       });
       batch.set(db.collection('salons').doc(widget.salonId).collection('busy').doc(ap.id),
-          {'date': _date, 'time': _time, 'clientId': st.user!.uid});
+          {'date': _date, 'time': _time, 'clientId': st.user!.uid, 'stylist': _stylist});
       await batch.commit();
       if (!mounted) return;
       await showDialog(
@@ -221,6 +243,15 @@ class _BookScreenState extends State<BookScreen> {
           ),
         ),
         const SizedBox(height: 12),
+        if (_stylists.isNotEmpty) ...[
+          const Label('Avec quelle coiffeuse ?'),
+          Wrap(children: [
+            SelChip('Peu importe', selected: _stylist.isEmpty, onTap: () => setState(() { _stylist = ''; _time = null; })),
+            for (final n in _stylists)
+              SelChip(n, selected: _stylist == n, onTap: () => setState(() { _stylist = n; _time = null; })),
+          ]),
+          const SizedBox(height: 12),
+        ],
         if (_date != null) ...[
           const Label("Choisissez l'heure"),
           Wrap(
@@ -232,6 +263,10 @@ class _BookScreenState extends State<BookScreen> {
             const Text('Plus de place ce jour-là, choisissez un autre jour.', style: TextStyle(color: C.danger)),
         ],
         const SizedBox(height: 12),
+        Field(label: 'Votre nom', hint: 'Nom et prénom', controller: _name),
+        Field(label: 'Votre numéro WhatsApp', hint: 'ex : 70 00 00 00', controller: _phone, keyboard: TextInputType.phone),
+        const Muted('Le salon vous confirme le rendez-vous sur WhatsApp.', size: 12),
+        const SizedBox(height: 8),
         Field(label: 'Message au salon (facultatif)', hint: 'ex : cheveux longs, je veux une couleur rouge…', controller: _note, multiline: true),
         Btn(widget.custom ? 'Envoyer ma commande' : 'Confirmer la réservation', onPressed: _confirm, loading: _saving),
         const Center(child: Muted('Paiement au salon.', size: 12)),

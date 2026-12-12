@@ -60,8 +60,8 @@ class _SalonDetailState extends State<SalonDetail> {
     final shown = _cat == 'Tout' ? _models : _models.where((m) => m['category'] == _cat).toList();
 
     void share() => Share.share('💇🏾‍♀️ ${s['name']}\n${s['description'] ?? ''}\n📍 ${_address(s)}\n'
-        '${link != null ? '🗺️ $link\n' : ''}📞 ${s['phone']}\nRéservez sur l\'application $appName ($webAppUrl)'
-        '${'${s['code'] ?? ''}'.isNotEmpty ? ' avec le code du salon : ${s['code']}' : ''} !');
+        '${link != null ? '🗺️ $link\n' : ''}📞 ${s['phone']}\n'
+        '${'${s['code'] ?? ''}'.isNotEmpty ? 'Réservez en 1 minute, sans compte : ${salonLink('${s['code']}')}' : 'Réservez sur $webAppUrl'}');
 
     void book({String? modelId, bool custom = false}) => Navigator.push(
         context, MaterialPageRoute(builder: (_) => BookScreen(salonId: widget.salonId, modelId: modelId, custom: custom)));

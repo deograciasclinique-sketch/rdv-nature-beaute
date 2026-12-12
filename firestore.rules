@@ -25,8 +25,10 @@ service cloud.firestore {
     match /salons/{salonId} {
       allow get: if true;
       allow list: if isAdmin();
+      // Essai gratuit : 14 jours, ou jusqu'au 31 décembre 2026 (offre de lancement).
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
-                    && request.resource.data.subscriptionUntil < request.time + duration.value(15, 'd');
+                    && (request.resource.data.subscriptionUntil < request.time + duration.value(15, 'd')
+                        || request.resource.data.subscriptionUntil < timestamp.date(2027, 1, 1));
       allow update: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid
                     && request.resource.data.subscriptionUntil == resource.data.subscriptionUntil
                     && request.resource.data.ownerId == resource.data.ownerId
@@ -49,6 +51,7 @@ service cloud.firestore {
       match /busy/{id} {
         allow read: if true;
         allow create: if signedIn();
+        allow update: if isOwner(salonId); // le salon attribue une coiffeuse
         allow delete: if signedIn() && (resource.data.clientId == request.auth.uid || isOwner(salonId));
       }
     }

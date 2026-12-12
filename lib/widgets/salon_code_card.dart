@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../screens/manager/poster_screen.dart';
@@ -13,10 +14,10 @@ class SalonCodeCard extends StatelessWidget {
   const SalonCodeCard({super.key, required this.salon});
 
   String _message(String code) => '💇🏾‍♀️ ${salon['name']}\n\n'
-      'Prenez rendez-vous avec nous sur l\'application $appName.\n\n'
-      '👉 Touchez ce lien (Android et iPhone) :\n${salonInstallLink(code)}\n\n'
-      'Installez l\'application, créez votre compte « Cliente » : le code de notre salon ($code) est déjà rempli.\n\n'
-      'Catalogue de modèles, conseils selon votre visage, et réservation en 1 minute !';
+      'Choisissez votre modèle et réservez votre heure en 1 minute, sans créer de compte :\n'
+      '👉 ${salonLink(code)}\n\n'
+      'Vous voyez nos modèles avec les prix et nos promotions. Fini l\'attente au salon !\n\n'
+      'Pour installer l\'application sur votre téléphone (facultatif) : ${salonInstallLink(code)}';
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +34,27 @@ class SalonCodeCard extends StatelessWidget {
             style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 6, color: C.primaryDark)),
         const Muted('Donnez ce code à vos clientes : en le saisissant, elles arrivent directement sur VOTRE salon, et sur aucun autre.',
             size: 12),
+        const SizedBox(height: 12),
+        const Text('🔗 Votre lien de réservation', style: TextStyle(fontWeight: FontWeight.w800, color: C.primary)),
+        const SizedBox(height: 4),
+        SelectableText(salonLink(code), style: const TextStyle(fontWeight: FontWeight.w700, color: C.text)),
+        const Muted('À coller dans votre statut WhatsApp et sur votre page Facebook : la cliente clique, choisit son modèle et réserve, sans compte.',
+            size: 12),
+        const SizedBox(height: 10),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            child: QrImageView(data: salonLink(code), version: QrVersions.auto, size: 170, backgroundColor: Colors.white),
+          ),
+        ),
+        const Center(child: Muted('QR code de votre salon : à imprimer pour la vitrine et le miroir.', size: 12)),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
-            child: Btn('📋 Copier', small: true, kind: BtnKind.outline, onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: code));
-              if (context.mounted) toast(context, 'Code copié ✅');
+            child: Btn('📋 Copier le lien', small: true, kind: BtnKind.outline, onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: salonLink(code)));
+              if (context.mounted) toast(context, 'Lien copié ✅');
             }),
           ),
           const SizedBox(width: 8),
