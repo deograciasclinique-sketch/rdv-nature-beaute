@@ -62,14 +62,15 @@ Titre "Icône de l'application"
 dart run flutter_launcher_icons
 
 Titre "Construction de l'APK (5 à 15 minutes la première fois)"
-flutter build apk --release --split-per-abi
+# Un seul APK : le projet est déjà limité aux téléphones 64 bits (abiFilters arm64-v8a),
+# --split-per-abi entrerait en conflit avec ce réglage.
+flutter build apk --release
 if ($LASTEXITCODE -ne 0) { Stop-Erreur "La construction de l'APK a échoué. Faites défiler vers le haut et envoyez les 30 dernières lignes rouges à Claude." }
 
 $sortie = Join-Path $PSScriptRoot 'build\app\outputs\flutter-apk'
 Write-Host ""
 Write-Host "=====================================================================" -ForegroundColor Green
 Write-Host " APK PRÊT !  Fichier à installer sur la plupart des téléphones :" -ForegroundColor Green
-Write-Host "   app-arm64-v8a-release.apk"
-Write-Host " (pour un vieux téléphone : app-armeabi-v7a-release.apk)"
+Write-Host "   app-release.apk  (téléphones Android 64 bits, presque tous les récents)"
 Write-Host "=====================================================================" -ForegroundColor Green
 explorer $sortie
