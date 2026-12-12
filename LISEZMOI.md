@@ -31,7 +31,7 @@ Ensuite :
    - crée la partie Android et applique toutes les modifications (permissions, minSdk 23…)
    - vous connecte à Firebase (une page Google s'ouvre) et vous fait choisir votre projet
    - fabrique l'icône et **construit l'APK**, puis ouvre le dossier où il se trouve
-5. Installez **`app-arm64-v8a-release.apk`** sur les téléphones (par WhatsApp ou par câble USB)
+5. Installez **`app-release.apk`** sur les téléphones (par WhatsApp ou par câble USB)
 
 En cas d'erreur, la fenêtre reste ouverte : envoyez une capture ou les dernières lignes rouges à Claude.
 
@@ -122,7 +122,7 @@ flutter build apk --release
 L'APK est ici : `build\app\outputs\flutter-apk\app-release.apk`. Envoyez-le par WhatsApp ou par clé USB, puis installez-le.
 
 > Pour un APK plus léger : `flutter build apk --release --split-per-abi`, puis donnez le fichier
-> `app-arm64-v8a-release.apk` (il convient à la plupart des téléphones récents).
+> `app-release.apk` (il convient aux téléphones récents et anciens).
 
 ## 5. Devenir administrateur
 1. Créez votre compte dans l'app (en tant que **Salon** : une cliente a besoin du code d'un salon pour s'inscrire)
