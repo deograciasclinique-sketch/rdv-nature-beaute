@@ -21,6 +21,33 @@ const int trialDays = 14;
 const String webAppUrl = 'https://rdv-nature-et-beaute.netlify.app';
 const String phoneDomain = '@rdvnaturebeaute.app';
 
+/// Abonnement à l'année : 12 mois pour le prix de 10.
+const int annualPrice = 25000;
+
+/// Offre de lancement : un salon inscrit avant cette date est gratuit jusqu'à elle.
+final DateTime launchOfferUntil = DateTime(2026, 12, 31, 23, 59);
+
+/// Fin de la période gratuite d'un salon qui s'inscrit maintenant :
+/// la plus tardive entre « 14 jours » et la fin de l'offre de lancement.
+DateTime trialEndFrom(DateTime now) {
+  final t = now.add(const Duration(days: trialDays));
+  return launchOfferUntil.isAfter(t) ? launchOfferUntil : t;
+}
+
+/// Texte de l'essai gratuit, pour l'inscription d'un salon.
+String trialLabel() {
+  final end = trialEndFrom(DateTime.now());
+  final now = DateTime.now();
+  if (end.difference(now).inDays > trialDays) return 'Gratuit jusqu\'au ${end.day}/${end.month}';
+  return '$trialDays jours gratuits';
+}
+
+/// Lien direct du salon : la cliente arrive sur son catalogue, sans compte.
+String salonLink(String code) => '$webAppUrl/?salon=$code';
+
+/// Prix d'un abonnement de [months] mois.
+int priceFor(int months) => months == 12 ? annualPrice : subscriptionPrice * months;
+
 ThemeData buildTheme() {
   return ThemeData(
     useMaterial3: true,

@@ -21,6 +21,7 @@ dependencies:
   flutter_local_notifications: ^17.2.4
   timezone: ^0.9.4
   shared_preferences: ^2.3.3
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

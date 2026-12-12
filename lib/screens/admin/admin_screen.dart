@@ -42,7 +42,7 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Future<void> _extend(J salon, int months) async {
-    if (!await confirmDialog(context, "Prolonger l'abonnement ?", '${salon['name']} : +$months mois (${money(subscriptionPrice * months)})')) return;
+    if (!await confirmDialog(context, "Prolonger l'abonnement ?", '${salon['name']} : +$months mois (${money(priceFor(months))})')) return;
     final base = isSubscribed(salon) ? subscriptionDate(salon)! : DateTime.now();
     final d = DateTime(base.year, base.month + months, base.day, base.hour, base.minute);
     await db.collection('salons').doc(salon['id']).update({'subscriptionUntil': Timestamp.fromDate(d)});

@@ -128,9 +128,11 @@ class ClientMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
+    final guestName = '${st.profile?['name'] ?? ''}'.trim();
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('${st.profile?['name'] ?? ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-      Muted('${st.profile?['phone'] ?? ''}'),
+      Text(st.isGuest && guestName.isEmpty ? 'Cliente invitée' : guestName,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      Muted(st.isGuest ? 'Sans compte · vos rendez-vous sont gardés sur ce téléphone' : '${st.profile?['phone'] ?? ''}'),
       const SizedBox(height: 14),
       MenuTile(
         icon: '💈',
@@ -152,14 +154,27 @@ class ClientMenu extends StatelessWidget {
           sub: 'Salons, abonnements, versions',
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminScreen())),
         ),
-      MenuTile(
-        icon: '🚪',
-        title: 'Se déconnecter',
-        color: C.danger,
-        onTap: () async {
-          if (await confirmDialog(context, 'Se déconnecter ?', '')) await st.logout();
-        },
-      ),
+      if (st.isGuest)
+        MenuTile(
+          icon: '💈',
+          title: 'Espace salon / se connecter',
+          sub: 'Pour les gérantes et les comptes existants',
+          onTap: () async {
+            if (await confirmDialog(context, 'Quitter le mode invitée ?',
+                'Vos rendez-vous déjà pris restent enregistrés chez le salon, mais vous ne les verrez plus dans cette application.')) {
+              await st.logout();
+            }
+          },
+        )
+      else
+        MenuTile(
+          icon: '🚪',
+          title: 'Se déconnecter',
+          color: C.danger,
+          onTap: () async {
+            if (await confirmDialog(context, 'Se déconnecter ?', '')) await st.logout();
+          },
+        ),
     ]);
   }
 }

@@ -26,7 +26,7 @@ class SubscriptionScreen extends StatelessWidget {
           final admin = '${cfg['adminWhatsapp'] ?? ''}';
           void notify(int months) => openWhatsApp(
                 admin,
-                'Bonjour, je suis le salon "${salon['name']}" (code $code). J\'ai payé ${money(subscriptionPrice * months)} '
+                'Bonjour, je suis le salon "${salon['name']}" (code $code). J\'ai payé ${money(priceFor(months))} '
                 'pour $months mois d\'abonnement $appName. Voici la capture du paiement :',
               );
           Widget payLine(String icon, String label, dynamic n) => '${n ?? ''}'.isEmpty
@@ -78,7 +78,7 @@ class SubscriptionScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(child: Btn('3 mois\n${money(subscriptionPrice * 3)}', kind: BtnKind.accent, onPressed: () => notify(3))),
             ]),
-            Btn('12 mois – ${money(subscriptionPrice * 12)}', kind: BtnKind.outline, onPressed: () => notify(12)),
+            Btn('12 mois – ${money(annualPrice)} (2 mois offerts)', kind: BtnKind.outline, onPressed: () => notify(12)),
           ]);
         },
       ),

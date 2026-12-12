@@ -1,9 +1,23 @@
 # RDV NATURE ET BEAUTÉ – version Flutter
 
+## Nouveautés « Pack Salon Plein » (décembre 2026)
+
+- **Réservation sans compte** : la cliente ouvre le lien du salon (`https://rdv-nature-et-beaute.netlify.app/?salon=CODE`)
+  ou scanne son QR code, voit le catalogue et réserve avec seulement son nom et son numéro WhatsApp.
+  Sur l'écran de connexion, le bouton « Je suis cliente » fait la même chose.
+- **Lien et QR code du salon** dans la carte « Code de votre salon » du gérant (à coller dans le statut WhatsApp, à imprimer).
+- **Coiffeuses** : leurs prénoms dans les réglages du salon ; la cliente choisit sa coiffeuse, le gérant voit le planning de chacune
+  dans « Rendez-vous » et envoie la confirmation sur WhatsApp en un geste.
+- **Offre de lancement** : un salon qui s'inscrit est gratuit jusqu'au 31 décembre 2026 (sinon 14 jours) ; abonnement annuel à 25 000 F.
+
+**À faire une fois dans Firebase** : Authentication → Méthodes de connexion → activer **Anonyme**,
+puis Firestore → Règles → coller le nouveau `firestore.rules` → Publier.
+Ensuite reconstruire l'APK (`2_PREPARER_ET_CONSTRUIRE.bat`) et la version web (`flutter build web`, puis déposer `build/web` sur Netlify).
+
 ## ⚡ Méthode rapide (recommandée) : 2 doubles-clics
 
 **Avant de commencer :** créez votre projet sur https://console.firebase.google.com (gratuit), puis :
-- **Authentication** → activez **E-mail/Mot de passe**
+- **Authentication** → activez **E-mail/Mot de passe** ET **Anonyme** (indispensable pour que les clientes réservent sans compte)
 - **Firestore Database** → créez la base → onglet **Règles** → collez le contenu de `firestore.rules` → **Publier**
 
 Ensuite :

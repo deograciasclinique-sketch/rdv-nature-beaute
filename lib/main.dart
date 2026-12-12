@@ -39,8 +39,53 @@ class Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
     if (!st.authLoaded) return const Loading();
-    if (st.user == null) return const LoginScreen();
+    // Lien d'un salon : la cliente entre directement, sans créer de compte.
+    if (st.user == null) return st.pendingSalonCode != null ? const GuestStart() : const LoginScreen();
     if (st.profile == null) return const Loading(); // compte en cours de création
     return st.isManager ? const ManagerShell() : const ClientShell();
+  }
+}
+
+/// Arrivée par le lien d'un salon : connexion invitée automatique.
+class GuestStart extends StatefulWidget {
+  const GuestStart({super.key});
+  @override
+  State<GuestStart> createState() => _GuestStartState();
+}
+
+class _GuestStartState extends State<GuestStart> {
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _go();
+  }
+
+  Future<void> _go() async {
+    try {
+      await context.read<AppState>().continueAsGuest();
+    } catch (e) {
+      if (mounted) setState(() => _error = guestErrorText(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_error == null) return const Loading();
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(padding: const EdgeInsets.all(24), children: [
+          const SizedBox(height: 40),
+          Text(_error!, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          Btn('Réessayer', onPressed: () { setState(() => _error = null); _go(); }),
+          TextButton(
+            onPressed: () => context.read<AppState>().clearPendingCode(),
+            child: const Text('Se connecter avec un compte'),
+          ),
+        ]),
+      ),
+    );
   }
 }

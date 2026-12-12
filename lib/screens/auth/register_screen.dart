@@ -69,7 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'promoText': '',
           'promoActive': false,
           'ownerId': uid,
-          'subscriptionUntil': Timestamp.fromDate(DateTime.now().add(const Duration(days: trialDays))),
+          'subscriptionUntil': Timestamp.fromDate(trialEndFrom(DateTime.now())),
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
@@ -132,7 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SizedBox(height: 10),
         Row(children: [
           _roleCard('client', '👩🏾', 'Cliente', 'Je réserve ma coiffure'),
-          _roleCard('manager', '💈', 'Salon', "J'inscris mon salon\n$trialDays jours gratuits"),
+          _roleCard('manager', '💈', 'Salon', "J'inscris mon salon\n${trialLabel()}"),
         ]),
         const SizedBox(height: 18),
         Field(label: 'Votre nom', hint: 'Nom et prénom', controller: _name),

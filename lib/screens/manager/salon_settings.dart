@@ -24,6 +24,7 @@ class _SalonSettingsState extends State<SalonSettings> {
   late final _open = TextEditingController(text: '${s['openTime'] ?? '08:00'}');
   late final _close = TextEditingController(text: '${s['closeTime'] ?? '20:00'}');
   late final _chairs = TextEditingController(text: '${numOf(s['chairs'] ?? 1).round()}');
+  late final _stylists = TextEditingController(text: ((s['stylists'] as List?) ?? []).join(', '));
   late String? _cover = s['coverPhoto'];
   late List<int> _closed = ((s['closedDays'] as List?) ?? []).map((e) => (e as num).toInt()).toList();
   late J? _location = s['location'] is Map ? Map<String, dynamic>.from(s['location']) : null;
@@ -68,6 +69,7 @@ class _SalonSettingsState extends State<SalonSettings> {
         'coverPhoto': _cover,
         'closedDays': _closed,
         'location': _location,
+        'stylists': _stylists.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
       });
       if (!mounted) return;
       toast(context, 'Enregistré ✅');
@@ -149,6 +151,9 @@ class _SalonSettingsState extends State<SalonSettings> {
         ),
         const SizedBox(height: 6),
         Field(label: 'Nombre de coiffeuses / postes (clientes servies en même temps)', controller: _chairs, keyboard: TextInputType.number),
+        Field(label: 'Prénoms des coiffeuses (séparés par des virgules)', hint: 'ex : Awa, Mariam, Fatou', controller: _stylists),
+        const Muted('Les clientes pourront choisir leur coiffeuse, et vous verrez le planning de chacune dans « Rendez-vous ».', size: 12),
+        const SizedBox(height: 8),
         Btn('Enregistrer', onPressed: _save, loading: _saving),
       ]),
     );
