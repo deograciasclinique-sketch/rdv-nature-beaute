@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/app_state.dart';
 import '../../services/invite_code.dart';
+import '../../services/salon_clients.dart';
 import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -28,6 +29,8 @@ class _ClientShellState extends State<ClientShell> {
     super.initState();
     // Modèle choisi dans le catalogue avant la connexion : on l'envoie maintenant.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final st = context.read<AppState>();
+      syncSalonClient(st.profile, st.user?.uid); // clientes inscrites avant « Mes clientes »
       final id = await takePendingItem();
       if (id == null || !mounted) return;
       final item = await catalogueItemById(id);
@@ -38,6 +41,8 @@ class _ClientShellState extends State<ClientShell> {
   @override
   Widget build(BuildContext context) {
     final salonName = context.watch<AppState>().salon?['name'];
+    final st0 = context.read<AppState>();
+    syncSalonClient(st0.profile, st0.user?.uid); // une seule fois, dès que le profil est chargé
     final titles = ['Catalogue', '${salonName ?? appName}', 'Mes rendez-vous', 'Mon compte'];
     return Scaffold(
       appBar: AppBar(title: Text(titles[_tab])),
@@ -119,7 +124,12 @@ class _JoinSalonState extends State<JoinSalon> {
       if (id == null) {
         if (mounted) toast(context, 'Code inconnu. Vérifiez-le auprès de votre salon.');
       } else {
+        final old = st.homeSalonId;
         await db.collection('users').doc(st.user!.uid).update({'homeSalonId': id});
+        try {
+          if (old != null && old != id) await leaveSalon(old, st.user!.uid);
+          await registerSalonClient(salonId: id, uid: st.user!.uid, name: '${st.profile?['name'] ?? ''}', phone: '${st.profile?['phone'] ?? ''}');
+        } catch (_) {}
         if (mounted) toast(context, 'Bienvenue dans votre salon 💇🏾‍♀️');
         if (widget.popOnSuccess) nav.pop();
       }

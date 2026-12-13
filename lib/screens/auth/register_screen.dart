@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/invite_code.dart';
+import '../../services/salon_clients.dart';
 import '../../services/salon_code.dart';
 import '../../theme.dart';
 import '../../utils.dart';
@@ -92,6 +93,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'homeSalonId': homeSalonId,
         'createdAt': FieldValue.serverTimestamp(),
       });
+      if (homeSalonId != null) {
+        // La cliente apparaît dans « Mes clientes » de son salon.
+        try {
+          await registerSalonClient(salonId: homeSalonId, uid: uid, name: _name.text.trim(), phone: d);
+        } catch (_) {}
+      }
       if (salonId != null) {
         // Code du salon à donner aux clientes (sinon il est créé à la prochaine ouverture).
         try {

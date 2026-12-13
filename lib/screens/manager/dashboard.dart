@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/salon_code_card.dart';
 import '../../widgets/ui.dart';
+import 'clients_screen.dart';
 import 'expenses_screen.dart';
 import 'subscription_screen.dart';
 
@@ -159,6 +160,7 @@ class _DashboardState extends State<Dashboard> {
       Text('${salon['name']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       SalonCodeCard(salon: salon),
+      ClientsCard(salon: salon),
       const Muted('Bilan de votre salon'),
       const SizedBox(height: 10),
       Row(children: [
