@@ -45,7 +45,6 @@ service cloud.firestore {
       match /sales/{id}    { allow read, write: if isOwner(salonId) || isAdmin(); }
       match /expenses/{id} { allow read, write: if isOwner(salonId) || isAdmin(); }
 
-      // Créneaux occupés (sans données personnelles) : servent à griser les heures prises
       // Clientes inscrites avec le code du salon : visibles par le salon uniquement.
       match /clients/{uid} {
         allow read: if isOwner(salonId) || isAdmin() || (signedIn() && request.auth.uid == uid);
@@ -53,6 +52,7 @@ service cloud.firestore {
         allow delete: if isOwner(salonId) || (signedIn() && request.auth.uid == uid);
       }
 
+      // Créneaux occupés (sans données personnelles) : servent à griser les heures prises
       match /busy/{id} {
         allow read: if true;
         allow create: if signedIn();
