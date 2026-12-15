@@ -23,7 +23,7 @@ android {
         applicationId = "com.rdvnaturebeaute.rdv_nature_beaute"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23 // Firebase et ML Kit
+        minSdk = flutter.minSdkVersion // Firebase et ML Kit
         targetSdk = flutter.targetSdkVersion
         // Seulement les téléphones 64 bits (presque tous les Android récents) :
         // évite d'embarquer la détection de visage pour 4 types de processeurs (APK plus léger).

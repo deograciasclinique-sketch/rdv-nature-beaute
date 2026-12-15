@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -57,6 +54,14 @@ class DefaultFirebaseOptions {
     appId: '1:531511732488:android:c3aa385837df485ddda4bd',
     messagingSenderId: '531511732488',
     projectId: 'rdv-nature-et-beaute',
+    storageBucket: 'rdv-nature-et-beaute.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDQS0fftaMJxYB3Ew7vINyeLJKl85gAlSM',
+    appId: '1:531511732488:web:5860b4d2746360ebdda4bd',
+    messagingSenderId: '531511732488',
+    projectId: 'rdv-nature-et-beaute',
+    authDomain: 'rdv-nature-et-beaute.firebaseapp.com',
     storageBucket: 'rdv-nature-et-beaute.firebasestorage.app',
   );
 }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Belle & Fière – rendez-vous et gestion pour salons de coiffure et de beauté">
+  <meta name="theme-color" content="#7A1E5A">
+
+  <!-- Installation sur l'écran d'accueil (iPhone / iPad) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nature & Beauté">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Belle & Fière</title>
+
+  <style>
+    html, body { margin: 0; background: #FBF6F9; }
+    #chargement {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: -apple-system, system-ui, Roboto, sans-serif; color: #7A1E5A; background: #FBF6F9; z-index: 1;
+    }
+    #chargement img { width: 112px; height: 112px; border-radius: 24px; box-shadow: 0 6px 24px rgba(122,30,90,.25); }
+    #chargement p { margin-top: 18px; font-size: 15px; }
+    #chargement .barre { width: 140px; height: 4px; border-radius: 2px; background: #F7E1EE; overflow: hidden; margin-top: 10px; }
+    #chargement .barre i { display: block; width: 40%; height: 100%; background: #7A1E5A; animation: va 1.2s infinite ease-in-out; }
+    @keyframes va { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+
+    #installer {
+      position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2147483647;
+      background: #fff; color: #222; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      padding: 14px 40px 14px 14px; font: 14px/1.4 -apple-system, system-ui, Roboto, sans-serif; display: none;
+    }
+    #installer b { color: #7A1E5A; }
+    #installer .fermer { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 22px; color: #888; }
+    #installer .btn { display: inline-block; margin: 8px 8px 0 0; padding: 9px 14px; border-radius: 10px; border: 0;
+      background: #7A1E5A; color: #fff; font-weight: 700; text-decoration: none; font-size: 14px; }
+    #installer .btn.clair { background: #F7E1EE; color: #7A1E5A; }
+    #installer svg { vertical-align: -4px; }
+  </style>
+</head>
+<body>
+  <div id="chargement">
+    <img src="icons/Icon-192.png" alt="">
+    <p>Belle & Fière</p>
+    <div class="barre"><i></i></div>
+  </div>
+
+  <div id="installer" role="dialog" aria-label="Installer l'application">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <div id="installer-texte"></div>
+  </div>
+
+  <script>
+    // Retire l'écran de chargement quand l'application s'affiche.
+    function finChargement() { var c = document.getElementById('chargement'); if (c) c.remove(); }
+    window.addEventListener('flutter-first-frame', finChargement);
+    setTimeout(finChargement, 30000); // sécurité
+
+    // ── Bandeau « installer l'application » ──────────────────────────────
+    (function () {
+      var APK = 'https://drive.google.com/uc?export=download&id=1_QXGTSySv8npu-61Qg-S7RtZoOii0OfS';
+      var dejaInstallee = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (dejaInstallee) return;
+      try { if (localStorage.getItem('installer_ferme') === '1') return; } catch (e) {}
+
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var android = /Android/i.test(ua);
+      var safari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      var bandeau = document.getElementById('installer');
+      var texte = document.getElementById('installer-texte');
+      var iconePartager = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg>';
+
+      function montrer(html) { texte.innerHTML = html; bandeau.style.display = 'block'; }
+      bandeau.querySelector('.fermer').onclick = function () {
+        bandeau.style.display = 'none';
+        try { localStorage.setItem('installer_ferme', '1'); } catch (e) {}
+      };
+
+      if (ios) {
+        setTimeout(function () {
+          montrer(safari
+            ? '<b>Installer l\'application sur votre iPhone :</b><br>touchez ' + iconePartager +
+              ' <b>Partager</b> (en bas de l\'écran), puis <b>« Sur l\'écran d\'accueil »</b>, puis <b>Ajouter</b>.'
+            : '<b>Pour installer l\'application sur iPhone</b>, ouvrez cette page dans <b>Safari</b>, puis touchez ' +
+              iconePartager + ' <b>Partager › « Sur l\'écran d\'accueil »</b>.');
+        }, 2500);
+      } else if (android) {
+        var invite = null;
+        window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invite = e; afficherAndroid(); });
+        function afficherAndroid() {
+          montrer('<b>Installez Belle & Fière</b> sur votre téléphone :<br>' +
+            (invite ? '<button class="btn" id="btn-installer">Installer</button>' : '') +
+            '<a class="btn ' + (invite ? 'clair' : '') + '" href="' + APK + '">Télécharger l\'APK</a>');
+          var b = document.getElementById('btn-installer');
+          if (b) b.onclick = function () {
+            invite.prompt();
+            invite.userChoice.then(function () { bandeau.style.display = 'none'; invite = null; });
+          };
+        }
+        setTimeout(function () { if (bandeau.style.display !== 'block') afficherAndroid(); }, 4000);
+      }
+    })();
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

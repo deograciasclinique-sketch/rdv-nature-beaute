@@ -15,7 +15,7 @@ class C {
   static const info = Color(0xFF2E86C1);
 }
 
-const String appName = 'RDV NATURE ET BEAUTÉ';
+const String appName = 'Belle & Fière';
 const int subscriptionPrice = 2500; // F CFA par mois
 const int trialDays = 14;
 const String webAppUrl = 'https://rdv-nature-et-beaute.netlify.app';

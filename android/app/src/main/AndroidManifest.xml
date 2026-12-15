@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
 
     <application
-        android:label="RDV NATURE ET BEAUTÉ"
+       android:label="Belle &amp; Fière"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
