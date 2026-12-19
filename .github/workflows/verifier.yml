@@ -19,7 +19,7 @@ jobs:
       - name: Analyse (erreurs seulement)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
       - name: Version web
-        run: flutter build web --release --base-href /
+        run: flutter build web --release --base-href /rdv-nature-beaute/
       - name: Aperçu web (branche apercu-web)
         uses: peaceiris/actions-gh-pages@v4
         with:
