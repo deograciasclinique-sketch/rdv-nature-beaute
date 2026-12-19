@@ -7,6 +7,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Mot de passe de la clé de signature : lu dans la variable d'environnement
+// BELLE_KEYSTORE_PASSWORD (secret GitHub). En local sans ce secret, on signe avec
+// la clé debug pour pouvoir tester.
+val belleStorePw: String? = System.getenv("BELLE_KEYSTORE_PASSWORD")
+
 android {
     namespace = "com.rdvnaturebeaute.rdv_nature_beaute"
     compileSdk = flutter.compileSdkVersion
@@ -36,11 +41,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (belleStorePw != null) {
+            create("belle") {
+                storeFile = file("belle.keystore")
+                storePassword = belleStorePw
+                keyAlias = "belle"
+                keyPassword = belleStorePw
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Clé permanente « belle » si le secret est présent (GitHub), sinon clé debug (tests locaux).
+            signingConfig = if (belleStorePw != null) signingConfigs.getByName("belle") else signingConfigs.getByName("debug")
         }
     }
 }

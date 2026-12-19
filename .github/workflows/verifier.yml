@@ -31,9 +31,25 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: APK
+      - name: Recréer la clé de signature depuis le secret
+        env:
+          BELLE_KEYSTORE_B64: ${{ secrets.BELLE_KEYSTORE_B64 }}
+        run: echo "$BELLE_KEYSTORE_B64" | base64 -d > android/app/belle.keystore
+      - name: APK (signé avec la clé permanente)
+        env:
+          BELLE_KEYSTORE_PASSWORD: ${{ secrets.BELLE_KEYSTORE_PASSWORD }}
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Publier l'APK (lien de téléchargement stable)
+        if: github.ref == 'refs/heads/design-moderne'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: belle-v${{ github.run_number }}
+          name: Belle & Fière v${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
