@@ -27,6 +27,8 @@ dependencies:
   image: ^4.2.0
   # QR code de l'affiche du salon
   qr_flutter: ^4.1.0
+  # Scanner le QR d'un salon avec l'appareil photo
+  mobile_scanner: ^5.2.3
 
 dev_dependencies:
   flutter_test:

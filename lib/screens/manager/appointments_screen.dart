@@ -47,7 +47,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       '📅 ${prettyDate(a['date'])} à ${a['time']}\n'
       '💇🏾‍♀️ ${a['type'] == 'custom' ? 'Votre modèle' : a['modelName']}${stylist.isNotEmpty ? ' avec $stylist' : ''}\n'
       '💰 ${money(price)}'
-      '${msg.isNotEmpty ? '\n📝 $msg' : ''}\n\nÀ bientôt !';
+      '${msg.isNotEmpty ? '\n📝 $msg' : ''}\n'
+      '📍 ${_salon['name']}${'${_salon['address'] ?? ''}'.isNotEmpty ? ', ${_salon['address']}' : ''}\n\n'
+      'Merci de venir à l\'heure 🙏 Pour changer ou annuler, répondez à ce message.\n'
+      'À bientôt ! 💖';
 
   Future<void> _refuse(J a) async {
     final ok = await confirmDialog(context, 'Refuser / annuler ce rendez-vous ?', '${a['clientName']} – ${prettyDate(a['date'])} ${a['time']}',

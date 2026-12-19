@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/app_state.dart';
+import '../../services/chat.dart';
 import '../../services/invite_code.dart';
 import '../../services/salon_code.dart';
+import '../common/chat_screen.dart';
+import '../common/scan_screen.dart';
 import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/ui.dart';
@@ -129,6 +132,13 @@ class _JoinSalonState extends State<JoinSalon> {
     if (mounted) setState(() => _loading = false);
   }
 
+  Future<void> _scan() async {
+    final code = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanScreen()));
+    if (code == null || !mounted) return;
+    _code.text = code;
+    _join();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
@@ -141,6 +151,10 @@ class _JoinSalonState extends State<JoinSalon> {
       const SizedBox(height: 14),
       Field(hint: 'ex : K7M2QX', controller: _code),
       Btn('Valider', onPressed: _join, loading: _loading),
+      const SizedBox(height: 8),
+      const Center(child: Muted('ou', size: 13)),
+      const SizedBox(height: 8),
+      Btn('📷 Scanner le QR du salon', kind: BtnKind.outline, onPressed: _scan),
     ]);
   }
 }
@@ -159,6 +173,7 @@ class ClientMenu extends StatelessWidget {
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
       Muted(st.isGuest ? 'Sans compte · vos rendez-vous sont gardés sur ce téléphone' : '${st.profile?['phone'] ?? ''}'),
       const SizedBox(height: 14),
+      if (st.salon != null) _Annonces(salonId: '${st.salon!['id']}', salonName: '${st.salon!['name']}'),
       MenuTile(
         icon: '💈',
         title: st.salon != null ? 'Mon salon : ${st.salon!['name']}' : 'Mon salon',
@@ -170,6 +185,14 @@ class ClientMenu extends StatelessWidget {
           ),
         ),
       ),
+      if (st.salon != null && st.user != null)
+        _ChatTile(
+          salonId: '${st.salon!['id']}',
+          clientId: st.user!.uid,
+          salonName: '${st.salon!['name']}',
+          clientName: guestName,
+          clientPhone: '${st.profile?['phone'] ?? ''}',
+        ),
       MenuTile(icon: '📅', title: 'Mes rendez-vous', onTap: onOpenRdv),
       const UpdatesMenuTile(),
       if (st.isAdmin)
@@ -201,5 +224,116 @@ class ClientMenu extends StatelessWidget {
           },
         ),
     ]);
+  }
+}
+
+/// Entrée « Écrire à mon salon » avec une pastille de messages non lus.
+class _ChatTile extends StatelessWidget {
+  final String salonId;
+  final String clientId;
+  final String salonName;
+  final String clientName;
+  final String clientPhone;
+  const _ChatTile({
+    required this.salonId,
+    required this.clientId,
+    required this.salonName,
+    required this.clientName,
+    required this.clientPhone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<J?>(
+      stream: threadStream(salonId, clientId),
+      builder: (c, snap) {
+        final unread = numOf(snap.data?['unreadForClient']).round();
+        return Stack(children: [
+          MenuTile(
+            icon: '💬',
+            title: 'Écrire à mon salon',
+            sub: 'Question, modèle, heure… $salonName vous répond',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(
+                  salonId: salonId,
+                  clientId: clientId,
+                  side: 'client',
+                  title: salonName,
+                  clientName: clientName,
+                  clientPhone: clientPhone,
+                ),
+              ),
+            ),
+          ),
+          if (unread > 0)
+            Positioned(
+              right: 14,
+              top: 18,
+              child: Container(
+                padding: const EdgeInsets.all(7),
+                decoration: const BoxDecoration(color: C.danger, shape: BoxShape.circle),
+                child: Text('$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+              ),
+            ),
+        ]);
+      },
+    );
+  }
+}
+
+/// Les annonces du salon (promos, horaires…), affichées à la cliente.
+class _Annonces extends StatelessWidget {
+  final String salonId;
+  final String salonName;
+  const _Annonces({required this.salonId, required this.salonName});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<J>>(
+      stream: annoncesStream(salonId),
+      builder: (c, snap) {
+        final list = snap.data ?? const [];
+        if (list.isEmpty) return const SizedBox();
+        final a = list.first;
+        return CardBox(
+          color: C.pink,
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Text('📣', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 6),
+              Expanded(child: Text('Annonce de $salonName', style: const TextStyle(fontWeight: FontWeight.w800, color: C.primary))),
+            ]),
+            const SizedBox(height: 6),
+            Text('${a['text']}', style: const TextStyle(height: 1.35)),
+            if (list.length > 1)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => showModalBottomSheet(
+                    context: context,
+                    backgroundColor: C.bg,
+                    showDragHandle: true,
+                    builder: (_) => ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        const Text('📣 Annonces', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                        const SizedBox(height: 10),
+                        ...list.map((x) => CardBox(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: Text('${x['text']}', style: const TextStyle(height: 1.35)),
+                            )),
+                      ],
+                    ),
+                  ),
+                  child: Text('Voir les ${list.length} annonces'),
+                ),
+              ),
+          ]),
+        );
+      },
+    );
   }
 }

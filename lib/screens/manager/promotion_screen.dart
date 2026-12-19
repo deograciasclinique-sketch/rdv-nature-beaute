@@ -6,6 +6,7 @@ import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/ui.dart';
+import 'poster_screen.dart';
 
 const _idees = [
   '-20 % sur toutes les tresses ce week-end !',
@@ -45,7 +46,8 @@ class _PromotionScreenState extends State<PromotionScreen> {
         '📍 $adr\n'
         '${link != null ? '🗺️ Itinéraire : $link\n' : ''}'
         '📞 ${s['phone']}\n\n'
-        "👉 Choisissez votre modèle et réservez sur l'application $appName !");
+        "👉 Choisissez votre modèle et réservez sur l'application $appName :\n"
+        '${salonLink('${s['code'] ?? ''}')}');
   }
 
   @override
@@ -82,6 +84,11 @@ class _PromotionScreenState extends State<PromotionScreen> {
             const Muted('Partagez la fiche de votre salon (avec itinéraire GPS) dans vos statuts WhatsApp, groupes Facebook, etc.'),
             const SizedBox(height: 6),
             Btn('Partager mon salon', kind: BtnKind.accent, onPressed: _share),
+            const SizedBox(height: 10),
+            Btn('🖨️ Affiche avec QR code à imprimer', kind: BtnKind.outline,
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PosterScreen(salon: s)))),
+            const SizedBox(height: 6),
+            const Center(child: Muted('Le QR renvoie vos clientes directement sur votre salon.', size: 11.5)),
           ]),
         ),
       ]),

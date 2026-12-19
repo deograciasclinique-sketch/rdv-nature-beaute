@@ -32,7 +32,7 @@ class C {
 const String appName = 'Belle & Fière';
 const int subscriptionPrice = 2500; // F CFA par mois
 const int trialDays = 14;
-const String webAppUrl = 'https://rdv-nature-et-beaute.netlify.app';
+const String webAppUrl = 'https://deograciasclinique-sketch.github.io/rdv-nature-beaute';
 const String phoneDomain = '@rdvnaturebeaute.app';
 
 /// Abonnement à l'année : 12 mois pour le prix de 10.

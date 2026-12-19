@@ -14,6 +14,7 @@ import 'dashboard.dart';
 import 'expenses_screen.dart';
 import 'models_screen.dart';
 import 'products_screen.dart';
+import 'messages_screen.dart';
 import 'promotion_screen.dart';
 import 'sales_screen.dart';
 import 'salon_settings.dart';
@@ -87,6 +88,7 @@ class ManagerMenu extends StatelessWidget {
       Muted('${salon['name']}'),
       const SizedBox(height: 14),
       SalonCodeCard(salon: salon),
+      MenuTile(icon: '💬', title: 'Messages des clientes', sub: 'Répondre aux clientes · écrire à toutes', onTap: () => push(context, const SalonMessagesScreen())),
       MenuTile(icon: '🛍️', title: 'Produits & stock', sub: "Mèches, perruques, crèmes… prix d'achat / vente", onTap: () => push(context, const ProductsScreen())),
       MenuTile(icon: '💸', title: 'Dépenses', sub: 'Loyer, électricité, salaires…', onTap: () => push(context, const ExpensesScreen())),
       MenuTile(icon: '🏠', title: 'Mon salon', sub: 'Photo, présentation, horaires, position GPS', onTap: () => push(context, const SalonSettings())),

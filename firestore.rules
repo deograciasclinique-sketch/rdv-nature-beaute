@@ -54,6 +54,25 @@ service cloud.firestore {
         allow update: if isOwner(salonId); // le salon attribue une coiffeuse
         allow delete: if signedIn() && (resource.data.clientId == request.auth.uid || isOwner(salonId));
       }
+
+      // Messagerie : conversation privée entre une cliente et son salon.
+      // La cliente ne voit que sa propre conversation ; le gérant voit toutes les siennes.
+      match /threads/{clientId} {
+        allow read: if signedIn() && (request.auth.uid == clientId || isOwner(salonId) || isAdmin());
+        allow write: if signedIn() && (request.auth.uid == clientId || isOwner(salonId));
+        match /messages/{msgId} {
+          allow read: if signedIn() && (request.auth.uid == clientId || isOwner(salonId) || isAdmin());
+          allow create: if signedIn() && (
+                          (request.auth.uid == clientId && request.resource.data.from == 'client') ||
+                          (isOwner(salonId) && request.resource.data.from == 'salon'));
+        }
+      }
+
+      // Annonces du salon à toutes ses clientes (promos, horaires…). Lecture par tous, écriture par le gérant.
+      match /annonces/{id} {
+        allow read: if true;
+        allow create, update, delete: if isOwner(salonId) || isAdmin();
+      }
     }
 
     // Codes des salons : on peut vérifier un code précis (même avant d'avoir un compte),
