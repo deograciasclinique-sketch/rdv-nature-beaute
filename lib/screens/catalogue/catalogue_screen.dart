@@ -369,6 +369,7 @@ class ModelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final it = item;
+    final emoji = familleOf(it)?.emoji ?? categoryEmoji[it.category];
     return Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: C.shadow),
       child: Material(
@@ -380,7 +381,7 @@ class ModelCard extends StatelessWidget {
           child: AspectRatio(
             aspectRatio: 3 / 4.3,
             child: Stack(fit: StackFit.expand, children: [
-              PhotoBox(it.photoRef, expand: true),
+              PhotoBox(it.photoRef, expand: true, placeholderEmoji: emoji),
               // voile sombre en bas pour lire le nom sur la photo
               const DecoratedBox(
                 decoration: BoxDecoration(

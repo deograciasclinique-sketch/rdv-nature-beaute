@@ -216,16 +216,23 @@ class PhotoBox extends StatelessWidget {
   final double radius;
   final double? aspectRatio;
   final bool expand; // remplit tout l'espace disponible
-  const PhotoBox(this.uri, {super.key, this.width, this.height, this.radius = 0, this.aspectRatio, this.expand = false});
+  final String? placeholderEmoji; // dessin affiché tant que la photo manque
+  const PhotoBox(this.uri, {super.key, this.width, this.height, this.radius = 0, this.aspectRatio, this.expand = false, this.placeholderEmoji});
 
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      color: C.pink,
       width: width,
       height: height,
-      alignment: Alignment.center,
-      child: const Text('💇🏾‍♀️', style: TextStyle(fontSize: 28)),
+      alignment: const Alignment(0, -0.25),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFBE3EF), Color(0xFFF0C9DD)],
+        ),
+      ),
+      child: Text(placeholderEmoji ?? '💇🏾‍♀️', style: const TextStyle(fontSize: 40)),
     );
     // Photo du catalogue général, rangée dans l'APK : "asset:assets/catalogue/…"
     final asset = assetPath(uri);
