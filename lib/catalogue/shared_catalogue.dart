@@ -52,6 +52,7 @@ Future<void> shareModel({required J salon, required String modelId, required J m
     'name': model['name'],
     'category': catalogueCategoryOf('${model['category'] ?? ''}'),
     'salonCategory': model['category'],
+    'famille': model['famille'] ?? '',
     'description': model['description'] ?? '',
     'duration': model['duration'] ?? '',
     'faces': model['faces'] ?? [],
@@ -84,6 +85,8 @@ CatalogueItem sharedToItem(J d) => CatalogueItem(
       duration: '${d['duration'] ?? ''}',
       faces: ((d['faces'] as List?) ?? const []).map((e) => '$e').toList(),
       salonName: '${d['salonName'] ?? ''}',
+      famille: '${d['famille'] ?? ''}',
+      salonCategory: '${d['salonCategory'] ?? ''}',
     );
 
 /// Modèles des salons validés par l'admin (les plus récents d'abord).

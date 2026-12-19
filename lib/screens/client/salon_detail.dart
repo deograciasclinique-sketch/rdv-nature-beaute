@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../catalogue/catalogue_data.dart';
+import '../../catalogue/families.dart';
+import '../../catalogue/shared_catalogue.dart' show catalogueCategoryOf;
 import '../../theme.dart';
 import '../../utils.dart';
 import '../../widgets/ui.dart';
@@ -56,8 +59,21 @@ class _SalonDetailState extends State<SalonDetail> {
     if (s == null) return const Loading();
     final link = mapsLink(s['location']);
     final closed = ((s['closedDays'] as List?) ?? []).map((d) => joursLongs[(d as num).toInt()]).join(', ');
-    final cats = ['Tout', ...{for (final m in _models) if ('${m['category'] ?? ''}'.isNotEmpty) '${m['category']}'}];
-    final shown = _cat == 'Tout' ? _models : _models.where((m) => m['category'] == _cat).toList();
+    // Les modèles du salon rangés par famille (Nappy, Tresses, Nattes…), sinon par catégorie.
+    String groupOf(J m) {
+      final f = familleOf(CatalogueItem(
+        id: '${m['id']}',
+        name: '${m['name'] ?? ''}',
+        category: catalogueCategoryOf('${m['category'] ?? ''}'),
+        photo: '',
+        description: '${m['description'] ?? ''}',
+        famille: '${m['famille'] ?? ''}',
+        salonCategory: '${m['category'] ?? ''}',
+      ));
+      return f != null ? '${f.emoji} ${f.label}' : '${m['category'] ?? ''}';
+    }
+    final cats = ['Tout', ...{for (final m in _models) if (groupOf(m).isNotEmpty) groupOf(m)}];
+    final shown = _cat == 'Tout' ? _models : _models.where((m) => groupOf(m) == _cat).toList();
 
     void share() => Share.share('💇🏾‍♀️ ${s['name']}\n${s['description'] ?? ''}\n📍 ${_address(s)}\n'
         '${link != null ? '🗺️ $link\n' : ''}📞 ${s['phone']}\n'

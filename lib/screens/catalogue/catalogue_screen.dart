@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../catalogue/catalogue_data.dart';
 import '../../catalogue/face_shapes.dart';
+import '../../catalogue/families.dart';
 import '../../catalogue/shared_catalogue.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
@@ -52,75 +53,72 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     if (mounted) setState(() => _favs = favs);
   }
 
-  Widget _card(CatalogueItem it) {
-    final rec = _face != null && it.faces.contains(_face);
-    return Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: C.shadow),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _openItem(it),
-          child: AspectRatio(
-            aspectRatio: 3 / 4.3,
-            child: Stack(fit: StackFit.expand, children: [
-              PhotoBox(it.photoRef, expand: true),
-              // voile sombre en bas pour lire le nom sur la photo
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.45, 1],
-                    colors: [Colors.transparent, Color(0xCC2B0A20)],
+  Widget _card(CatalogueItem it) =>
+      ModelCard(item: it, fav: _favs.contains(it.id), forYou: _face != null && it.faces.contains(_face), onTap: () => _openItem(it));
+
+  Future<void> _openFamille(Famille f, List<CatalogueItem> all) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => FamilleScreen(famille: f, items: all, face: _face)));
+    final favs = await getFavorites();
+    if (mounted) setState(() => _favs = favs);
+  }
+
+  /// Rangée des familles (Nappy, Tresses, Nattes…) : un appui montre tous les modèles de la famille.
+  Widget _famillesRow(List<CatalogueItem> items) {
+    final cats = _cat == 'Tout' || _cat.startsWith('❤️') ? catalogueCategories : [_cat];
+    final groups = <(Famille, List<CatalogueItem>)>[];
+    for (final c in cats) {
+      for (final f in famillesOf(c)) {
+        final list = items.where((i) => familleOf(i)?.id == f.id).toList();
+        if (list.isNotEmpty) groups.add((f, list));
+      }
+    }
+    if (groups.isEmpty) return const SizedBox();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Padding(
+        padding: EdgeInsets.only(left: 2, bottom: 10, top: 4),
+        child: Text('Par style', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: C.text)),
+      ),
+      SizedBox(
+        height: 118,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: groups.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          itemBuilder: (_, i) {
+            final (f, list) = groups[i];
+            final cover = list.firstWhere((x) => x.photo.startsWith('data:') || x.photo.startsWith('http'), orElse: () => list.first);
+            return GestureDetector(
+              onTap: () => _openFamille(f, items),
+              child: SizedBox(
+                width: 78,
+                child: Column(children: [
+                  Container(
+                    width: 74,
+                    height: 74,
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(shape: BoxShape.circle, gradient: C.brand),
+                    child: Container(
+                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                      padding: const EdgeInsets.all(2),
+                      child: ClipOval(
+                        child: cover.photo.startsWith('data:') || cover.photo.startsWith('http')
+                            ? PhotoBox(cover.photoRef, expand: true)
+                            : Container(color: C.pink, alignment: Alignment.center, child: Text(f.emoji, style: const TextStyle(fontSize: 28))),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
-                  child: Text(_favs.contains(it.id) ? '❤️' : '🤍', style: const TextStyle(fontSize: 15)),
-                ),
-              ),
-              if (rec)
-                Positioned(
-                  left: 8,
-                  top: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(gradient: C.goldGrad, borderRadius: BorderRadius.circular(12)),
-                    child: const Text('✨ Pour vous', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
-                  ),
-                ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 11,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(it.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14.5, height: 1.15)),
-                  const SizedBox(height: 3),
-                  Text(
-                    it.salonName.isNotEmpty ? '💈 ${it.salonName}' : '${categoryEmoji[it.category] ?? ''} ${it.category}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
-                  ),
+                  const SizedBox(height: 6),
+                  Text(f.label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.text)),
+                  Text('${list.length} modèle${list.length > 1 ? 's' : ''}', style: const TextStyle(fontSize: 10.5, color: C.muted)),
                 ]),
               ),
-            ]),
-          ),
+            );
+          },
         ),
       ),
-    );
+      const SizedBox(height: 8),
+    ]);
   }
 
   @override
@@ -209,7 +207,13 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                 .toList(),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
+        _famillesRow(items),
+        if (shown.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(left: 2, bottom: 10),
+            child: Text('Tous les modèles', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: C.text)),
+          ),
         if (items.isEmpty) const EmptyState('Le catalogue sera bientôt disponible.'),
         if (items.isNotEmpty && shown.isEmpty)
           EmptyState(_cat == '❤️ Favoris' ? 'Touchez ❤️ sur un modèle pour le garder ici.' : 'Aucun modèle dans cette catégorie pour le moment.'),
@@ -351,4 +355,179 @@ Future<void> proposeToSalon(BuildContext context, CatalogueItem item) async {
   } catch (e) {
     if (context.mounted) toast(context, 'Erreur : $e');
   }
+}
+
+
+/// Carte photo d'un modèle (nom écrit sur la photo).
+class ModelCard extends StatelessWidget {
+  final CatalogueItem item;
+  final bool fav;
+  final bool forYou;
+  final VoidCallback onTap;
+  const ModelCard({super.key, required this.item, required this.fav, required this.forYou, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final it = item;
+    return Container(
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: C.shadow),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: AspectRatio(
+            aspectRatio: 3 / 4.3,
+            child: Stack(fit: StackFit.expand, children: [
+              PhotoBox(it.photoRef, expand: true),
+              // voile sombre en bas pour lire le nom sur la photo
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.45, 1],
+                    colors: [Colors.transparent, Color(0xCC2B0A20)],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
+                  child: Text(fav ? '❤️' : '🤍', style: const TextStyle(fontSize: 15)),
+                ),
+              ),
+              if (forYou)
+                Positioned(
+                  left: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(gradient: C.goldGrad, borderRadius: BorderRadius.circular(12)),
+                    child: const Text('✨ Pour vous', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 11,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(it.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14.5, height: 1.15)),
+                  const SizedBox(height: 3),
+                  Text(
+                    it.salonName.isNotEmpty ? '💈 ${it.salonName}' : '${categoryEmoji[it.category] ?? ''} ${it.category}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    }
+}
+
+/// Tous les modèles d'une famille (tous les Nappy, toutes les tresses…), ceux des salons compris.
+class FamilleScreen extends StatefulWidget {
+  final Famille famille;
+  final List<CatalogueItem> items;
+  final String? face;
+  const FamilleScreen({super.key, required this.famille, required this.items, this.face});
+  @override
+  State<FamilleScreen> createState() => _FamilleScreenState();
+}
+
+class _FamilleScreenState extends State<FamilleScreen> {
+  Set<String> _favs = {};
+  bool _pourMoi = false;
+
+  @override
+  void initState() {
+    super.initState();
+    getFavorites().then((f) { if (mounted) setState(() => _favs = f); });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.famille;
+    final face = faceShapeById(widget.face);
+    var list = widget.items.where((i) => familleOf(i)?.id == f.id).toList();
+    if (face != null) {
+      list.sort((a, b) => (b.faces.contains(face.id) ? 1 : 0) - (a.faces.contains(face.id) ? 1 : 0));
+      if (_pourMoi) list = list.where((i) => i.suits(face.id)).toList();
+    }
+    final fromSalons = list.where((i) => i.salonName.isNotEmpty).length;
+    return Scaffold(
+      body: ListView(padding: EdgeInsets.zero, children: [
+        BrandHeader(
+          padding: EdgeInsets.fromLTRB(8, MediaQuery.of(context).padding.top + 4, 20, 26),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${f.emoji}  ${f.label}',
+                    style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+                const SizedBox(height: 6),
+                Text(f.sub, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  _pill('${list.length} modèle${list.length > 1 ? 's' : ''}'),
+                  if (fromSalons > 0) _pill('💈 $fromSalons de salons'),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (face != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SelChip('✨ Seulement ceux pour mon visage ${face.label.toLowerCase()}',
+                    selected: _pourMoi, onTap: () => setState(() => _pourMoi = !_pourMoi)),
+              ),
+            if (list.isEmpty) const EmptyState('Aucun modèle dans cette famille pour le moment.'),
+            TwoCols(
+              gap: 12,
+              children: list
+                  .map((it) => ModelCard(
+                        item: it,
+                        fav: _favs.contains(it.id),
+                        forYou: face != null && it.faces.contains(face.id),
+                        onTap: () async {
+                          await Navigator.push(context, MaterialPageRoute(builder: (_) => CatalogueItemScreen(item: it, face: widget.face)));
+                          final favs = await getFavorites();
+                          if (mounted) setState(() => _favs = favs);
+                        },
+                      ))
+                  .toList(),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _pill(String s) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+        child: Text(s, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+      );
 }

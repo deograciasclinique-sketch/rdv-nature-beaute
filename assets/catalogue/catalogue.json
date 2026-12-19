@@ -11,7 +11,8 @@
       "carre"
     ],
     "description": "Tresses individuelles longues avec mèches. Allongent le visage et durent 4 à 8 semaines.",
-    "duration": "4 à 6 h"
+    "duration": "4 à 6 h",
+    "famille": "tresses"
   },
   {
     "id": "knotless_braids",
@@ -26,7 +27,8 @@
       "losange"
     ],
     "description": "Tresses sans nœud à la racine : plus légères, moins de tension sur le cuir chevelu.",
-    "duration": "5 à 7 h"
+    "duration": "5 à 7 h",
+    "famille": "tresses"
   },
   {
     "id": "nattes_collees",
@@ -39,7 +41,8 @@
       "losange"
     ],
     "description": "Nattes plaquées sur la tête, en lignes droites ou en motifs. Dégagent le visage.",
-    "duration": "1 à 3 h"
+    "duration": "1 à 3 h",
+    "famille": "nattes"
   },
   {
     "id": "fulani_braids",
@@ -53,7 +56,8 @@
       "carre"
     ],
     "description": "Natte au centre et tresses sur les côtés, souvent ornées de perles.",
-    "duration": "3 à 5 h"
+    "duration": "3 à 5 h",
+    "famille": "tresses"
   },
   {
     "id": "vanilles",
@@ -67,7 +71,8 @@
       "losange"
     ],
     "description": "Mèches torsadées à deux brins, naturelles ou avec rajouts. Donnent du volume sur les côtés.",
-    "duration": "3 à 5 h"
+    "duration": "3 à 5 h",
+    "famille": "twists"
   },
   {
     "id": "locks",
@@ -81,7 +86,8 @@
       "long"
     ],
     "description": "Locks naturelles ou faux locks au crochet, longues ou mi-longues.",
-    "duration": "4 à 8 h"
+    "duration": "4 à 8 h",
+    "famille": "locks"
   },
   {
     "id": "tissage_long_lisse",
@@ -94,7 +100,8 @@
       "carre"
     ],
     "description": "Mèches cousues sur nattes, longueur sous les épaules, raie sur le côté.",
-    "duration": "2 à 4 h"
+    "duration": "2 à 4 h",
+    "famille": "tissage"
   },
   {
     "id": "tissage_boucle",
@@ -108,7 +115,8 @@
       "coeur"
     ],
     "description": "Boucles volumineuses qui adoucissent les traits et élargissent le bas du visage.",
-    "duration": "2 à 4 h"
+    "duration": "2 à 4 h",
+    "famille": "tissage"
   },
   {
     "id": "perruque_carre",
@@ -122,7 +130,8 @@
       "losange"
     ],
     "description": "Carré au niveau du menton : ajoute du volume en bas du visage.",
-    "duration": "1 h"
+    "duration": "1 h",
+    "famille": "perruque"
   },
   {
     "id": "chignon_haut",
@@ -135,7 +144,8 @@
       "carre"
     ],
     "description": "Chignon relevé sur le dessus de la tête : idéal pour cérémonies, allonge le visage.",
-    "duration": "1 à 2 h"
+    "duration": "1 à 2 h",
+    "famille": "chignon"
   },
   {
     "id": "afro_naturel",
@@ -149,7 +159,8 @@
       "losange"
     ],
     "description": "Cheveux naturels mis en forme, volume tout autour.",
-    "duration": "1 h"
+    "duration": "1 h",
+    "famille": "nappy"
   },
   {
     "id": "coupe_courte",
@@ -162,7 +173,8 @@
       "losange"
     ],
     "description": "Cheveux naturels très courts, faciles à entretenir.",
-    "duration": "30 min à 1 h"
+    "duration": "30 min à 1 h",
+    "famille": "nappy"
   },
   {
     "id": "defrisage_brushing",
@@ -175,7 +187,8 @@
       "carre"
     ],
     "description": "Cheveux lissés puis mis en forme au brushing.",
-    "duration": "2 à 3 h"
+    "duration": "2 à 3 h",
+    "famille": "lisse"
   },
   {
     "id": "crochet_braids",
@@ -189,7 +202,8 @@
       "coeur"
     ],
     "description": "Mèches bouclées ou ondulées posées au crochet sur nattes : rapide et volumineux.",
-    "duration": "2 à 3 h"
+    "duration": "2 à 3 h",
+    "famille": "crochet"
   },
   {
     "id": "vernis_semi_permanent",
@@ -198,7 +212,8 @@
     "photo": "assets/catalogue/ongles/vernis_semi_permanent.jpg",
     "faces": [],
     "description": "Couleur brillante qui tient 2 à 3 semaines sans s'écailler.",
-    "duration": "45 min"
+    "duration": "45 min",
+    "famille": "vernis"
   },
   {
     "id": "pose_gel",
@@ -207,7 +222,8 @@
     "photo": "assets/catalogue/ongles/pose_gel.jpg",
     "faces": [],
     "description": "Ongles rallongés et renforcés au gel, forme au choix (amande, carrée, ballerine).",
-    "duration": "1 h 30"
+    "duration": "1 h 30",
+    "famille": "gel"
   },
   {
     "id": "capsules",
@@ -216,7 +232,8 @@
     "photo": "assets/catalogue/ongles/capsules.jpg",
     "faces": [],
     "description": "Capsules collées puis décorées : longueur immédiate.",
-    "duration": "1 h"
+    "duration": "1 h",
+    "famille": "gel"
   },
   {
     "id": "nail_art",
@@ -225,7 +242,8 @@
     "photo": "assets/catalogue/ongles/nail_art.jpg",
     "faces": [],
     "description": "Motifs, strass et dessins sur les ongles.",
-    "duration": "1 à 2 h"
+    "duration": "1 à 2 h",
+    "famille": "nailart"
   },
   {
     "id": "french_manucure",
@@ -234,7 +252,8 @@
     "photo": "assets/catalogue/ongles/french_manucure.jpg",
     "faces": [],
     "description": "Ongle naturel avec bout blanc : sobre et élégant.",
-    "duration": "45 min"
+    "duration": "45 min",
+    "famille": "nailart"
   },
   {
     "id": "maquillage_jour",
@@ -243,7 +262,8 @@
     "photo": "assets/catalogue/maquillage/maquillage_jour.jpg",
     "faces": [],
     "description": "Teint unifié, mascara, gloss : léger pour le quotidien.",
-    "duration": "30 min"
+    "duration": "30 min",
+    "famille": "makeup_jour"
   },
   {
     "id": "maquillage_soiree",
@@ -252,7 +272,8 @@
     "photo": "assets/catalogue/maquillage/maquillage_soiree.jpg",
     "faces": [],
     "description": "Teint parfait, yeux charbonneux ou pailletés, lèvres intenses.",
-    "duration": "1 h"
+    "duration": "1 h",
+    "famille": "makeup_soiree"
   },
   {
     "id": "maquillage_mariee",
@@ -261,7 +282,8 @@
     "photo": "assets/catalogue/maquillage/maquillage_mariee.jpg",
     "faces": [],
     "description": "Maquillage longue tenue pour le grand jour, avec essai conseillé.",
-    "duration": "1 h 30"
+    "duration": "1 h 30",
+    "famille": "makeup_mariee"
   },
   {
     "id": "soin_visage",
@@ -307,5 +329,289 @@
     "faces": [],
     "description": "Motifs au henné sur les mains et les pieds.",
     "duration": "1 à 2 h"
+  },
+  {
+    "id": "afro_puff",
+    "name": "Afro puff",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/afro_puff.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Les cheveux naturels rassemblés en boule volumineuse sur le haut de la tête.",
+    "duration": "30 min"
+  },
+  {
+    "id": "double_puffs",
+    "name": "Double puffs",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/double_puffs.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Deux puffs sur les côtés : jeune, pratique, idéal pour les cheveux crépus.",
+    "duration": "30 min"
+  },
+  {
+    "id": "bantu_knots",
+    "name": "Bantu knots",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/bantu_knots.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Petits chignons enroulés sur toute la tête, à porter tels quels ou défaits en boucles.",
+    "duration": "1 à 2 h"
+  },
+  {
+    "id": "twist_out",
+    "name": "Twist-out",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/twist_out.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Vanilles défaites le lendemain pour des boucles définies et du volume.",
+    "duration": "1 h 30"
+  },
+  {
+    "id": "wash_and_go",
+    "name": "Wash and go",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/wash_and_go.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Boucles naturelles définies au gel ou à la crème, sans attache.",
+    "duration": "1 h"
+  },
+  {
+    "id": "flexi_rods",
+    "name": "Boucles flexi rods",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/flexi_rods.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Bigoudis souples sur cheveux naturels pour des anglaises bien dessinées.",
+    "duration": "2 h"
+  },
+  {
+    "id": "afro_tapered",
+    "name": "Afro dégradé (tapered)",
+    "category": "Coiffures",
+    "famille": "nappy",
+    "photo": "assets/catalogue/coiffures/afro_tapered.jpg",
+    "faces": [
+      "ovale",
+      "coeur",
+      "long"
+    ],
+    "description": "Afro court sur les côtés et plus fourni sur le dessus.",
+    "duration": "45 min"
+  },
+  {
+    "id": "goddess_braids",
+    "name": "Goddess braids",
+    "category": "Coiffures",
+    "famille": "tresses",
+    "photo": "assets/catalogue/coiffures/goddess_braids.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Tresses avec des mèches bouclées qui s'échappent, look bohème.",
+    "duration": "5 à 7 h"
+  },
+  {
+    "id": "tresses_boho",
+    "name": "Boho braids",
+    "category": "Coiffures",
+    "famille": "tresses",
+    "photo": "assets/catalogue/coiffures/tresses_boho.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Knotless parsemées de boucles libres, très tendance.",
+    "duration": "5 à 7 h"
+  },
+  {
+    "id": "nattes_ghana",
+    "name": "Nattes Ghana (stitch)",
+    "category": "Coiffures",
+    "famille": "nattes",
+    "photo": "assets/catalogue/coiffures/nattes_ghana.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Grosses nattes collées vers l'arrière, lignes nettes.",
+    "duration": "2 à 3 h"
+  },
+  {
+    "id": "nattes_motifs",
+    "name": "Nattes à motifs",
+    "category": "Coiffures",
+    "famille": "nattes",
+    "photo": "assets/catalogue/coiffures/nattes_motifs.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Nattes collées dessinant des formes (zigzag, cœur, spirale).",
+    "duration": "2 à 4 h"
+  },
+  {
+    "id": "twists_passion",
+    "name": "Passion twists",
+    "category": "Coiffures",
+    "famille": "twists",
+    "photo": "assets/catalogue/coiffures/twists_passion.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Twists bouclés et légers, aspect naturel.",
+    "duration": "4 à 5 h"
+  },
+  {
+    "id": "senegalaises",
+    "name": "Sénégalaises",
+    "category": "Coiffures",
+    "famille": "twists",
+    "photo": "assets/catalogue/coiffures/senegalaises.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Vanilles lisses et longues avec mèches.",
+    "duration": "4 à 6 h"
+  },
+  {
+    "id": "butterfly_locs",
+    "name": "Butterfly locs",
+    "category": "Coiffures",
+    "famille": "locks",
+    "photo": "assets/catalogue/coiffures/butterfly_locs.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Faux locks bouclés et irréguliers, effet bohème.",
+    "duration": "5 à 6 h"
+  },
+  {
+    "id": "tissage_closure",
+    "name": "Tissage avec closure",
+    "category": "Coiffures",
+    "famille": "tissage",
+    "photo": "assets/catalogue/coiffures/tissage_closure.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Tissage naturel avec une raie réaliste grâce à la closure.",
+    "duration": "3 h"
+  },
+  {
+    "id": "perruque_lace",
+    "name": "Pose de perruque lace",
+    "category": "Coiffures",
+    "famille": "perruque",
+    "photo": "assets/catalogue/coiffures/perruque_lace.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Perruque lace collée et coiffée pour un rendu naturel.",
+    "duration": "1 h 30"
+  },
+  {
+    "id": "queue_cheval",
+    "name": "Queue de cheval lisse",
+    "category": "Coiffures",
+    "famille": "chignon",
+    "photo": "assets/catalogue/coiffures/queue_cheval.jpg",
+    "faces": [
+      "ovale",
+      "rond",
+      "coeur",
+      "carre",
+      "long"
+    ],
+    "description": "Queue de cheval haute et sleek, avec ou sans rajout.",
+    "duration": "1 h"
+  },
+  {
+    "id": "carre_plongeant",
+    "name": "Carré plongeant",
+    "category": "Coiffures",
+    "famille": "coupe",
+    "photo": "assets/catalogue/coiffures/carre_plongeant.jpg",
+    "faces": [
+      "rond",
+      "carre",
+      "coeur"
+    ],
+    "description": "Coupe carrée plus longue devant, sur cheveux lissés ou perruque.",
+    "duration": "1 h"
   }
 ]

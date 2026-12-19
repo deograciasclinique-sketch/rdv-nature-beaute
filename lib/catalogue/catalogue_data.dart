@@ -15,6 +15,10 @@ class CatalogueItem {
   final String description;
   final String duration;
   final List<String> faces; // formes de visage conseillées ; vide = convient à toutes
+  /// Famille du modèle (nappy, tresses, nattes…), voir families.dart ; vide = devinée.
+  final String famille;
+  /// Catégorie choisie par le salon (Tresses, Tissage…), pour deviner la famille.
+  final String salonCategory;
 
   /// Modèle partagé par un salon (catalogueShared/{sharedDocId}), sinon null.
   final String? sharedDocId;
@@ -30,6 +34,8 @@ class CatalogueItem {
     this.faces = const [],
     this.sharedDocId,
     this.salonName = '',
+    this.famille = '',
+    this.salonCategory = '',
   });
 
   CatalogueItem copyWithPhoto(String p) => CatalogueItem(
@@ -42,6 +48,8 @@ class CatalogueItem {
         faces: faces,
         sharedDocId: sharedDocId,
         salonName: salonName,
+        famille: famille,
+        salonCategory: salonCategory,
       );
 
   /// Valeur stockée dans un rendez-vous (lisible par PhotoBox).
@@ -57,6 +65,7 @@ class CatalogueItem {
         description: '${j['description'] ?? ''}',
         duration: '${j['duration'] ?? ''}',
         faces: ((j['faces'] as List?) ?? const []).map((e) => '$e').toList(),
+        famille: '${j['famille'] ?? ''}',
       );
 }
 

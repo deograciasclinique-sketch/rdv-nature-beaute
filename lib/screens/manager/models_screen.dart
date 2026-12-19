@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../catalogue/face_shapes.dart';
+import '../../catalogue/families.dart';
 import '../../catalogue/shared_catalogue.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
@@ -97,6 +98,7 @@ class _ModelFormState extends State<ModelForm> {
   late bool _active = widget.model?['active'] != false;
   late final List<String> _faces = ((widget.model?['faces'] as List?) ?? const []).map((e) => '$e').toList();
   late bool _shared = widget.model?['shared'] == true;
+  late String _famille = widget.model?['famille'] ?? '';
   bool _saving = false;
 
   bool get _isHair => catalogueCategoryOf(_category) == 'Coiffures';
@@ -124,6 +126,7 @@ class _ModelFormState extends State<ModelForm> {
       'description': _desc.text.trim(),
       'active': _active,
       'faces': _isHair ? _faces : <String>[],
+      'famille': famillesOf(catalogueCategoryOf(_category)).any((f) => f.id == _famille) ? _famille : '',
       'shared': _shared,
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -194,6 +197,15 @@ class _ModelFormState extends State<ModelForm> {
         ]),
         const Label('Catégorie'),
         Wrap(children: categories.map((c) => SelChip(c, selected: _category == c, onTap: () => setState(() => _category = c))).toList()),
+        if (famillesOf(catalogueCategoryOf(_category)).isNotEmpty) ...[
+          const Label('Famille du modèle (les clientes voient tous les modèles d\'une famille ensemble)'),
+          Wrap(
+            children: famillesOf(catalogueCategoryOf(_category))
+                .map((f) => SelChip('${f.emoji} ${f.label}',
+                    selected: _famille == f.id, onTap: () => setState(() => _famille = _famille == f.id ? '' : f.id)))
+                .toList(),
+          ),
+        ],
         const SizedBox(height: 8),
         Field(label: 'Description (facultatif)', hint: 'Mèches comprises ? Longueur ?…', controller: _desc, multiline: true),
         SwitchListTile(
