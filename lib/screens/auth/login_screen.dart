@@ -50,23 +50,34 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 50, 20, 30), children: [
-          Center(
-            child: Container(
-              width: 110,
-              height: 110,
-              decoration: const BoxDecoration(color: C.primary, shape: BoxShape.circle),
+      body: ListView(padding: EdgeInsets.zero, children: [
+        BrandHeader(
+          padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + 34, 24, 40),
+          child: Column(children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 4),
+                boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 20, offset: Offset(0, 8))],
+              ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset('assets/icon.png', fit: BoxFit.cover),
             ),
-          ),
-          const SizedBox(height: 14),
-          const Text(appName,
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: C.primary)),
-          const SizedBox(height: 4),
-          const Text("Choisissez votre coiffure, réservez,\net arrivez à l'heure au salon ✨",
-              textAlign: TextAlign.center, style: TextStyle(color: C.muted)),
+            const SizedBox(height: 16),
+            const Text(appName,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.6)),
+            const SizedBox(height: 6),
+            const Text("Choisissez votre coiffure, réservez,\net arrivez à l'heure au salon ✨",
+                textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, height: 1.35)),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const SizedBox(height: 26),
           Btn('💇🏾‍♀️ Je suis cliente : voir les modèles et réserver', kind: BtnKind.accent, onPressed: _guest, loading: _guestLoading),
           const Center(child: Muted('Sans créer de compte.', size: 12)),
@@ -88,8 +99,9 @@ class _LoginScreenState extends State<LoginScreen> {
               TextSpan(text: 'Créer un compte', style: TextStyle(color: C.primary, fontWeight: FontWeight.w800)),
             ])),
           ),
-        ]),
-      ),
+          ]),
+        ),
+      ]),
     );
   }
 }

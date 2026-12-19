@@ -54,34 +54,72 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
 
   Widget _card(CatalogueItem it) {
     final rec = _face != null && it.faces.contains(_face);
-    return CardBox(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.zero,
-      onTap: () => _openItem(it),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Stack(children: [
-          PhotoBox(it.photoRef, aspectRatio: 3 / 4),
-          if (_favs.contains(it.id)) const Positioned(top: 6, right: 8, child: Text('❤️', style: TextStyle(fontSize: 20))),
-          if (rec)
-            Positioned(
-              left: 6,
-              bottom: 6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: C.success, borderRadius: BorderRadius.circular(10)),
-                child: const Text('✔ Pour vous', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+    return Container(
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: C.shadow),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openItem(it),
+          child: AspectRatio(
+            aspectRatio: 3 / 4.3,
+            child: Stack(fit: StackFit.expand, children: [
+              PhotoBox(it.photoRef, expand: true),
+              // voile sombre en bas pour lire le nom sur la photo
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.45, 1],
+                    colors: [Colors.transparent, Color(0xCC2B0A20)],
+                  ),
+                ),
               ),
-            ),
-        ]),
-        Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-            Muted('${categoryEmoji[it.category] ?? ''} ${it.category}', size: 12),
-            if (it.salonName.isNotEmpty) Muted('💈 ${it.salonName}', size: 11),
-          ]),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
+                  child: Text(_favs.contains(it.id) ? '❤️' : '🤍', style: const TextStyle(fontSize: 15)),
+                ),
+              ),
+              if (rec)
+                Positioned(
+                  left: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(gradient: C.goldGrad, borderRadius: BorderRadius.circular(12)),
+                    child: const Text('✨ Pour vous', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 11,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(it.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14.5, height: 1.15)),
+                  const SizedBox(height: 3),
+                  Text(
+                    it.salonName.isNotEmpty ? '💈 ${it.salonName}' : '${categoryEmoji[it.category] ?? ''} ${it.category}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
         ),
-      ]),
+      ),
     );
   }
 
@@ -103,43 +141,64 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
 
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Trouvez votre style ✨', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-        const Muted('Coiffures, ongles, maquillage… Choisissez un modèle puis proposez-le à votre salon.'),
-        const SizedBox(height: 12),
-        CardBox(
-          color: face == null ? C.primary : C.pink,
-          onTap: _pickFace,
-          child: Row(children: [
-            face == null
-                ? const Text('🤳', style: TextStyle(fontSize: 34))
-                : FaceShapeIcon(face.id, size: 44, selected: true),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(face == null ? 'Quelle coiffure pour mon visage ?' : 'Mon visage : ${face.label}',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: face == null ? Colors.white : C.text)),
-                Text(face == null ? 'Trouvez votre forme de visage (selfie ou miroir)' : 'Modèles triés pour vous · Modifier',
-                    style: TextStyle(fontSize: 13, color: face == null ? Colors.white70 : C.muted)),
-              ]),
-            ),
-            Icon(Icons.chevron_right, color: face == null ? Colors.white : C.primary),
+      child: ListView(padding: EdgeInsets.zero, children: [
+        BrandHeader(
+          padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 30),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset('assets/icon.png', fit: BoxFit.cover),
+              ),
+              const SizedBox(width: 10),
+              const Text(appName, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+                child: Text('${items.length} modèles', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+            ]),
+            const SizedBox(height: 22),
+            const Text('Trouvez votre\nstyle ✨',
+                style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, height: 1.05, letterSpacing: -0.8)),
+            const SizedBox(height: 8),
+            const Text('Coiffures, ongles, maquillage… Choisissez un modèle puis proposez-le à votre salon.',
+                style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.35)),
           ]),
         ),
-        CardBox(
-          color: C.pink,
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MakeupTryOnScreen())),
-          child: const Row(children: [
-            Text('💄', style: TextStyle(fontSize: 30)),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Essayer un maquillage sur ma photo', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-                Text('Rouge à lèvres, blush, fard, sourcils', style: TextStyle(fontSize: 13, color: C.muted)),
-              ]),
+        Transform.translate(
+          offset: const Offset(0, -18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FeatureCard(
+              emoji: '🤳',
+              leading: face == null ? null : FaceShapeIcon(face.id, size: 40, selected: true),
+              title: face == null ? 'Quelle coiffure pour mon visage ?' : 'Mon visage : ${face.label}',
+              sub: face == null ? 'Trouvez votre forme de visage (selfie ou miroir)' : 'Modèles triés pour vous · Modifier',
+              onTap: _pickFace,
             ),
-            Icon(Icons.chevron_right, color: C.primary),
-          ]),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Transform.translate(
+          offset: const Offset(0, -12),
+          child: FeatureCard(
+            emoji: '💄',
+            dark: true,
+            title: 'Essayer un maquillage sur ma photo',
+            sub: 'Rouge à lèvres, blush, fard, sourcils',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MakeupTryOnScreen())),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10, left: 2),
+          child: Text('Explorer', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: C.text)),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -156,10 +215,10 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
           EmptyState(_cat == '❤️ Favoris' ? 'Touchez ❤️ sur un modèle pour le garder ici.' : 'Aucun modèle dans cette catégorie pour le moment.'),
         if (recommended.isNotEmpty) ...[
           Label('Conseillés pour un visage ${face!.label.toLowerCase()}'),
-          TwoCols(gap: 10, children: recommended.map(_card).toList()),
-          if (others.isNotEmpty) const Label('Autres modèles'),
+          TwoCols(gap: 12, children: recommended.map(_card).toList()),
+          if (others.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 8), child: Label('Autres modèles')),
         ],
-        if (others.isNotEmpty) TwoCols(gap: 10, children: others.map(_card).toList()),
+        if (others.isNotEmpty) TwoCols(gap: 12, children: others.map(_card).toList()),
         if (face != null && hiddenCount > 0)
           Center(
             child: TextButton(
@@ -168,6 +227,8 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
             ),
           ),
         if (face != null) ...[const SizedBox(height: 8), FaceTipsCard(face)],
+          ]),
+        ),
       ]),
     );
   }

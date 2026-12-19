@@ -13,6 +13,20 @@ class C {
   static const danger = Color(0xFFC0392B);
   static const warning = Color(0xFFD68910);
   static const info = Color(0xFF2E86C1);
+  static const rose = Color(0xFFC2185B);
+  static const gold = Color(0xFFF2B544);
+
+  /// Dégradé de la marque (prune → framboise), pour les en-têtes.
+  static const brand = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF4A0F38), Color(0xFF7A1E5A), Color(0xFFB0306E)],
+  );
+
+  /// Dégradé doré, pour les boutons « accent ».
+  static const goldGrad = LinearGradient(colors: [Color(0xFFF2B544), Color(0xFFE08A2E)]);
+
+  static const shadow = [BoxShadow(color: Color(0x1A4A0F38), blurRadius: 18, offset: Offset(0, 6))];
 }
 
 const String appName = 'Belle & Fière';
@@ -49,21 +63,45 @@ String salonLink(String code) => '$webAppUrl/?code=$code';
 int priceFor(int months) => months == 12 ? annualPrice : subscriptionPrice * months;
 
 ThemeData buildTheme() {
+  final base = ColorScheme.fromSeed(seedColor: C.primary, primary: C.primary, secondary: C.accent, surface: Colors.white);
   return ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(seedColor: C.primary, primary: C.primary, secondary: C.accent),
+    colorScheme: base,
     scaffoldBackgroundColor: C.bg,
     appBarTheme: const AppBarTheme(
-      backgroundColor: C.primary,
-      foregroundColor: Colors.white,
+      backgroundColor: C.bg,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: C.primaryDark,
+      elevation: 0,
+      scrolledUnderElevation: 0.5,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white),
+      titleTextStyle: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: C.primaryDark, letterSpacing: -0.3),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
-      indicatorColor: C.pink,
-      labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      shadowColor: const Color(0x334A0F38),
+      height: 68,
+      indicatorColor: C.primary,
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+            color: s.contains(WidgetState.selected) ? Colors.white : C.muted,
+            size: 24,
+          )),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+            fontSize: 11.5,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+            color: s.contains(WidgetState.selected) ? C.primary : C.muted,
+          )),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    dividerTheme: const DividerThemeData(color: C.border, thickness: 1),
+    bottomSheetTheme: const BottomSheetThemeData(surfaceTintColor: Colors.transparent),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: C.primaryDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: C.primary)),
   );
 }

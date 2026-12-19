@@ -40,7 +40,7 @@ class _ClientShellState extends State<ClientShell> {
     final salonName = context.watch<AppState>().salon?['name'];
     final titles = ['Catalogue', '${salonName ?? appName}', 'Mes rendez-vous', 'Mon compte'];
     return Scaffold(
-      appBar: AppBar(title: Text(titles[_tab])),
+      appBar: _tab == 0 ? null : AppBar(title: Text(titles[_tab])),
       body: IndexedStack(index: _tab, children: [
         const CatalogueScreen(),
         const ClientHome(),
@@ -51,10 +51,10 @@ class _ClientShellState extends State<ClientShell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
-          NavigationDestination(icon: Text('📖', style: TextStyle(fontSize: 22)), label: 'Catalogue'),
-          NavigationDestination(icon: Text('💇🏾‍♀️', style: TextStyle(fontSize: 22)), label: 'Mon salon'),
-          NavigationDestination(icon: Text('📅', style: TextStyle(fontSize: 22)), label: 'Mes RDV'),
-          NavigationDestination(icon: Text('👤', style: TextStyle(fontSize: 22)), label: 'Compte'),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Catalogue'),
+          NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'Mon salon'),
+          NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Mes RDV'),
+          NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Compte'),
         ],
       ),
     );

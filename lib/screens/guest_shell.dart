@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
 import 'auth/login_screen.dart';
 import 'catalogue/catalogue_screen.dart';
 
@@ -16,14 +15,13 @@ class GuestShell extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: guestTab,
       builder: (context, tab, _) => Scaffold(
-        appBar: tab == 0 ? AppBar(title: const Text(appName)) : null,
         body: IndexedStack(index: tab, children: const [CatalogueScreen(), LoginScreen()]),
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
           onDestinationSelected: (i) => guestTab.value = i,
           destinations: const [
-            NavigationDestination(icon: Text('📖', style: TextStyle(fontSize: 22)), label: 'Catalogue'),
-            NavigationDestination(icon: Text('👤', style: TextStyle(fontSize: 22)), label: 'Se connecter'),
+            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Catalogue'),
+            NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Se connecter'),
           ],
         ),
       ),

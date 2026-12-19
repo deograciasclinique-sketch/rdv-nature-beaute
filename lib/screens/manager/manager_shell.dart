@@ -60,11 +60,11 @@ class _ManagerShellState extends State<ManagerShell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
-          NavigationDestination(icon: Text('📊', style: TextStyle(fontSize: 22)), label: 'Bilan'),
-          NavigationDestination(icon: Text('📅', style: TextStyle(fontSize: 22)), label: 'RDV'),
-          NavigationDestination(icon: Text('💇🏾‍♀️', style: TextStyle(fontSize: 22)), label: 'Modèles'),
-          NavigationDestination(icon: Text('💰', style: TextStyle(fontSize: 22)), label: 'Caisse'),
-          NavigationDestination(icon: Text('☰', style: TextStyle(fontSize: 22)), label: 'Menu'),
+          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Bilan'),
+          NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'RDV'),
+          NavigationDestination(icon: Icon(Icons.content_cut_outlined), selectedIcon: Icon(Icons.content_cut), label: 'Modèles'),
+          NavigationDestination(icon: Icon(Icons.payments_outlined), selectedIcon: Icon(Icons.payments), label: 'Caisse'),
+          NavigationDestination(icon: Icon(Icons.menu_rounded), selectedIcon: Icon(Icons.menu_rounded), label: 'Menu'),
         ],
       ),
     );
