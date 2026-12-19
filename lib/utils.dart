@@ -150,6 +150,17 @@ Future<String?> pickPhoto(ImageSource source) async {
   return 'data:image/jpeg;base64,${base64Encode(bytes)}';
 }
 
+/// Choisit plusieurs photos de la galerie d'un coup, compressées en texte.
+Future<List<String>> pickPhotos() async {
+  final xs = await ImagePicker().pickMultiImage(maxWidth: 720, imageQuality: 55);
+  final out = <String>[];
+  for (final x in xs) {
+    final bytes = await x.readAsBytes();
+    out.add('data:image/jpeg;base64,${base64Encode(bytes)}');
+  }
+  return out;
+}
+
 Future<String?> askPhoto(BuildContext context) async {
   final src = await showModalBottomSheet<ImageSource>(
     context: context,
